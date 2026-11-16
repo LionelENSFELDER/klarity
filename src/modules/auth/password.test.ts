@@ -86,20 +86,37 @@ describe("ResetPassword", () => {
 describe("ChangePassword", () => {
   beforeEach(() => {
     vi.mocked(getServerSession).mockResolvedValue({ user: { id: "u1" } });
-    db.user.findUnique.mockResolvedValue({ id: "u1", password: "hash(ancien-mot-de-passe)" });
+    db.user.findUnique.mockResolvedValue({
+      id: "u1",
+      email: "jean@example.com",
+      password: "hash(ancien-mot-de-passe)",
+    });
   });
 
-  it("change le mot de passe et ferme les sessions", async () => {
+  it("change le mot de passe, ferme les sessions et prévient par e-mail", async () => {
     expect(await ChangePassword("ancien-mot-de-passe", STRONG)).toEqual({ success: true });
     expect(db.user.update).toHaveBeenCalledWith({
       where: { id: "u1" },
       data: { password: `hash(${STRONG})`, tokenVersion: { increment: 1 } },
     });
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "jean@example.com",
+        text: expect.stringContaining("https://app/auth/mot-de-passe-oublie"),
+      }),
+    );
+  });
+
+  it("réussit même si l'e-mail d'avertissement ne part pas", async () => {
+    vi.mocked(sendMail).mockRejectedValueOnce(new Error("Resend (500)"));
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    expect(await ChangePassword("ancien-mot-de-passe", STRONG)).toEqual({ success: true });
   });
 
   it("refuse un mot de passe actuel faux", async () => {
     expect(await ChangePassword("faux", STRONG)).toEqual({ error: "Mot de passe actuel incorrect." });
     expect(db.user.update).not.toHaveBeenCalled();
+    expect(sendMail).not.toHaveBeenCalled();
   });
 
   it("renvoie vers « mot de passe oublié » pour un compte Google", async () => {

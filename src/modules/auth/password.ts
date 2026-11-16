@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { authOptions } from "@/lib/auth";
 import { normalizeEmail } from "@/lib/email";
 import { appUrl, sendMail } from "@/lib/mailer";
+import { logError } from "@/lib/errorLog";
 import { allowAttempt, clientIp } from "@/lib/rateLimit";
 import { TOO_MANY_ATTEMPTS_MESSAGE } from "@/lib/messages";
 import { consumeToken, createToken } from "./tokens";
@@ -101,5 +102,24 @@ export async function ChangePassword(current: string, next: string): Promise<Res
     where: { id: user.id },
     data: { password: await bcrypt.hash(next, 12), tokenVersion: { increment: 1 } },
   });
+
+  // Prévient le titulaire si quelqu'un d'autre a changé le mot de passe.
+  // Le changement est déjà fait : un échec d'envoi ne doit pas le présenter comme raté.
+  try {
+    await sendMail({
+      to: user.email,
+      subject: "Votre mot de passe Klarity a été modifié",
+      text: [
+        "Bonjour,",
+        "",
+        "Le mot de passe de votre compte Klarity vient d'être modifié, et tous vos appareils ont été déconnectés.",
+        "",
+        "Si ce n'est pas vous, choisissez-en un nouveau tout de suite :",
+        appUrl("/auth/mot-de-passe-oublie"),
+      ].join("\n"),
+    });
+  } catch (error) {
+    logError({ source: "server", message: error instanceof Error ? error.message : String(error) });
+  }
   return { success: true };
 }
