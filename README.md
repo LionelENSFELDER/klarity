@@ -31,8 +31,8 @@ Resend. En local, sans clé Resend, les e-mails (vérification, mot de passe
 oublié) s'affichent dans la console.
 
 > ⚠️ `npm run build` exécute `prisma migrate deploy` sur la base pointée par
-> `DATABASE_URL_UNPOOLED`. Vérifie que ton `.env` local ne pointe pas sur la
-> base de production avant de lancer un build, ou utilise une branche Neon.
+> `DATABASE_URL_UNPOOLED`. En local, le `.env` doit pointer sur la branche
+> Neon `dev`, jamais sur `production`, qui est réservée à Vercel Production.
 
 ## Scripts
 
