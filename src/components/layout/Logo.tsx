@@ -1,19 +1,16 @@
 import Image from "next/image";
 import { Stack, Typography } from "@mui/material";
 
-/**
- * Logo de Klarity, la même image que l'icône de l'onglet. Le PNG 192 px
- * reste net en 32 px sur écran haute densité ; le SVG du dossier public
- * est d'un vert trop pâle pour se lire sur fond clair.
- */
+/** Logo de Klarity, le même SVG que l'icône de l'onglet. */
 export default function Logo({ withName = false }: { withName?: boolean }) {
   const mark = (
     <Image
-      src="/android-chrome-192x192.png"
+      src="/favicon.svg"
       alt={withName ? "" : "Klarity"}
       width={32}
       height={32}
       priority
+      unoptimized
       style={{ flex: "none" }}
     />
   );
