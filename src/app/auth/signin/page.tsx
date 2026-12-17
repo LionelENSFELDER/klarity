@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Box,
   TextField,
@@ -35,7 +35,6 @@ function SignInContent() {
   // Adresse pas encore confirmée : on propose de renvoyer le lien.
   const [unverified, setUnverified] = useState(false);
   const [resent, setResent] = useState(false);
-  const router = useRouter();
 
   const resend = async () => {
     const result = await ResendVerification(email).catch(() => ({ error: ACTION_FAILED }));
@@ -69,10 +68,10 @@ function SignInContent() {
       } else if (result?.error) {
         setError("Connexion impossible pour le moment. Réessayez dans un instant.");
       } else {
-        // refresh : le layout racine (header, menu mobile) a été rendu sans
-        // session et n'est pas re-rendu par une simple navigation client.
-        router.replace("/calendar");
-        router.refresh();
+        // Navigation complète : le layout racine (header, menu mobile) a été
+        // rendu sans session. router.replace suivi de router.refresh faisait
+        // la course, et le refresh de /auth/signin l'emportait sur mobile.
+        window.location.replace("/calendar");
       }
     } catch {
       setError("Connexion impossible. Vérifiez votre connexion internet et réessayez.");
