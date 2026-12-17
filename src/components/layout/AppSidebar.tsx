@@ -1,12 +1,10 @@
 "use client";
 
 import { Box } from "@mui/material";
-import type { Category } from "@/modules/categories/model";
 import type { SidebarCounts, SidebarUser } from "@/modules/contracts/sidebar";
 import NavContent from "./NavContent";
 
 interface AppSidebarProps {
-  categories: Category[];
   counts: SidebarCounts;
   user: SidebarUser;
 }
@@ -14,7 +12,6 @@ interface AppSidebarProps {
 // Rail desktop : une enveloppe autour de NavContent, que le tiroir mobile
 // rend à l'identique (voir MobileNav).
 export default function AppSidebar({
-  categories,
   counts,
   user,
 }: AppSidebarProps) {
@@ -31,7 +28,7 @@ export default function AppSidebar({
         minHeight: 0,
       }}
     >
-      <NavContent categories={categories} counts={counts} user={user} />
+      <NavContent counts={counts} user={user} />
     </Box>
   );
 }

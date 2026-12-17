@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import ContractSettings from "./ContractSettings";
+import ContractList from "./ContractList";
 import { NotifyProvider } from "@/components/providers/NotifyProvider";
 import {
   DeleteContract,
@@ -12,7 +12,7 @@ import type { Category } from "@/modules/categories/model";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
-  usePathname: () => "/reglages",
+  usePathname: () => "/contrats",
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -64,22 +64,22 @@ const archived = make({
   status: "archived",
 });
 
-function renderSettings(contracts: ManagedContract[]) {
+function renderList(contracts: ManagedContract[]) {
   return render(
     <NotifyProvider>
-      <ContractSettings contracts={contracts} categories={categories} />
+      <ContractList contracts={contracts} categories={categories} />
     </NotifyProvider>,
   );
 }
 
-describe("ContractSettings – liste", () => {
+describe("ContractList – liste", () => {
   beforeEach(() => {
     vi.mocked(DeleteContract).mockReset();
     vi.mocked(SetContractArchived).mockReset();
   });
 
   it("affiche les contrats actifs avec leur catégorie et leur montant", () => {
-    renderSettings([base, edf]);
+    renderList([base, edf]);
 
     expect(screen.getByText("Netflix Famille")).toBeInTheDocument();
     expect(screen.getByText("EDF Électricité")).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe("ContractSettings – liste", () => {
 
   it("masque les contrats archivés par défaut et les retrouve par le filtre", async () => {
     const user = userEvent.setup();
-    renderSettings([base, archived]);
+    renderList([base, archived]);
 
     expect(screen.queryByText("Ancien forfait")).not.toBeInTheDocument();
     // Un contrat archivé ne doit pas disparaître sans explication.
@@ -101,9 +101,22 @@ describe("ContractSettings – liste", () => {
     expect(screen.queryByText("Netflix Famille")).not.toBeInTheDocument();
   });
 
+  it("ouvre la fiche au clic sur un contrat actif, puis l'édition depuis la fiche", async () => {
+    const user = userEvent.setup();
+    renderList([base]);
+
+    await user.click(screen.getByText("Netflix Famille"));
+    const fiche = await screen.findByRole("dialog");
+    expect(within(fiche).getByRole("heading", { name: "Netflix Famille" })).toBeInTheDocument();
+
+    await user.click(within(fiche).getByRole("button", { name: "Modifier" }));
+    const form = await screen.findByRole("dialog", { name: /Modifier le contrat/ });
+    expect(within(form).getByDisplayValue("Netflix Famille")).toBeInTheDocument();
+  });
+
   it("filtre sur le nom comme sur le fournisseur", async () => {
     const user = userEvent.setup();
-    renderSettings([base, edf]);
+    renderList([base, edf]);
 
     await user.type(
       screen.getByPlaceholderText(/Rechercher un contrat/),
@@ -127,7 +140,7 @@ describe("ContractSettings – liste", () => {
       .map((n) => n.textContent);
 
   it("trie par montant décroissant par défaut", () => {
-    renderSettings(entree);
+    renderList(entree);
     expect(titres()).toEqual([
       "Alpha Mobile", // 300
       "Zénith Assurance", // 100
@@ -137,7 +150,7 @@ describe("ContractSettings – liste", () => {
 
   it("reclasse alphabétiquement quand on trie par nom", async () => {
     const user = userEvent.setup();
-    renderSettings(entree);
+    renderList(entree);
 
     await user.click(screen.getByLabelText("Trier par"));
     await user.click(screen.getByRole("option", { name: "Nom" }));
@@ -150,7 +163,7 @@ describe("ContractSettings – liste", () => {
   });
 });
 
-describe("ContractSettings – actions", () => {
+describe("ContractList – actions", () => {
   beforeEach(() => {
     vi.mocked(DeleteContract).mockReset();
     vi.mocked(SetContractArchived).mockReset();
@@ -159,7 +172,7 @@ describe("ContractSettings – actions", () => {
   it("archive un contrat actif", async () => {
     const user = userEvent.setup();
     vi.mocked(SetContractArchived).mockResolvedValue({ success: true });
-    renderSettings([base]);
+    renderList([base]);
 
     await user.click(screen.getByRole("button", { name: "Archiver Netflix Famille" }));
 
@@ -169,7 +182,7 @@ describe("ContractSettings – actions", () => {
   it("restaure un contrat archivé", async () => {
     const user = userEvent.setup();
     vi.mocked(SetContractArchived).mockResolvedValue({ success: true });
-    renderSettings([archived]);
+    renderList([archived]);
 
     await user.click(screen.getByRole("button", { name: /Archivés/ }));
     await user.click(screen.getByRole("button", { name: "Restaurer Ancien forfait" }));
@@ -179,7 +192,7 @@ describe("ContractSettings – actions", () => {
 
   it("demande confirmation avant de supprimer et propose d'archiver", async () => {
     const user = userEvent.setup();
-    renderSettings([base]);
+    renderList([base]);
 
     await user.click(screen.getByRole("button", { name: "Supprimer Netflix Famille" }));
 
@@ -195,7 +208,7 @@ describe("ContractSettings – actions", () => {
   it("ne supprime qu'après confirmation explicite", async () => {
     const user = userEvent.setup();
     vi.mocked(DeleteContract).mockResolvedValue({ success: true });
-    renderSettings([base]);
+    renderList([base]);
 
     await user.click(screen.getByRole("button", { name: "Supprimer Netflix Famille" }));
     await user.click(
@@ -207,7 +220,7 @@ describe("ContractSettings – actions", () => {
 
   it("referme la confirmation sur Annuler sans rien supprimer", async () => {
     const user = userEvent.setup();
-    renderSettings([base]);
+    renderList([base]);
 
     await user.click(screen.getByRole("button", { name: "Supprimer Netflix Famille" }));
     await user.click(screen.getByRole("button", { name: "Annuler" }));
@@ -221,7 +234,7 @@ describe("ContractSettings – actions", () => {
     vi.mocked(SetContractArchived).mockResolvedValue({
       error: "Contrat non trouvé.",
     });
-    renderSettings([base]);
+    renderList([base]);
 
     await user.click(screen.getByRole("button", { name: "Archiver Netflix Famille" }));
 
@@ -231,7 +244,7 @@ describe("ContractSettings – actions", () => {
   it("confirme l'archivage et permet de l'annuler", async () => {
     const user = userEvent.setup();
     vi.mocked(SetContractArchived).mockResolvedValue({ success: true });
-    renderSettings([base]);
+    renderList([base]);
 
     await user.click(screen.getByRole("button", { name: "Archiver Netflix Famille" }));
     expect(await screen.findByText("« Netflix Famille » archivé")).toBeInTheDocument();
@@ -244,7 +257,7 @@ describe("ContractSettings – actions", () => {
   it("affiche un message quand l'action lève (session expirée)", async () => {
     const user = userEvent.setup();
     vi.mocked(SetContractArchived).mockRejectedValue(new Error("Non autorisé"));
-    renderSettings([base]);
+    renderList([base]);
 
     await user.click(screen.getByRole("button", { name: "Archiver Netflix Famille" }));
 
@@ -253,7 +266,7 @@ describe("ContractSettings – actions", () => {
 
   it("ouvre la popup d'édition sur Modifier", async () => {
     const user = userEvent.setup();
-    renderSettings([base]);
+    renderList([base]);
 
     await user.click(screen.getByRole("button", { name: "Modifier Netflix Famille" }));
 
@@ -263,14 +276,14 @@ describe("ContractSettings – actions", () => {
   });
 });
 
-describe("ContractSettings – états vides", () => {
+describe("ContractList – états vides", () => {
   it("distingue l'absence de contrat de l'absence de résultat", async () => {
     const user = userEvent.setup();
-    const { unmount } = renderSettings([]);
+    const { unmount } = renderList([]);
     expect(screen.getByText("Aucun contrat")).toBeInTheDocument();
     unmount();
 
-    renderSettings([base]);
+    renderList([base]);
     await user.type(
       screen.getByPlaceholderText(/Rechercher un contrat/),
       "introuvable",

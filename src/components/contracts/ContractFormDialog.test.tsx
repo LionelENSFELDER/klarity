@@ -102,6 +102,29 @@ describe("ContractFormDialog – mode édition", () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
+  it("hydrate et renvoie les coordonnées du contrat", async () => {
+    vi.mocked(EditSubscription).mockResolvedValue({ success: true });
+    const user = userEvent.setup();
+    render(
+      <ContractFormDialog
+        open
+        mode="edit"
+        contract={{ ...contract, clientPhone: "09 69 32 15 15", website: "https://netflix.com", notes: null }}
+        onClose={() => {}}
+      />,
+    );
+
+    expect(screen.getByDisplayValue("09 69 32 15 15")).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Notes/), "Compte familial");
+    await user.click(screen.getByRole("button", { name: /enregistrer/i }));
+
+    await waitFor(() => expect(EditSubscription).toHaveBeenCalledTimes(1));
+    const [, formData] = vi.mocked(EditSubscription).mock.calls[0];
+    expect(formData.get("clientPhone")).toBe("09 69 32 15 15");
+    expect(formData.get("website")).toBe("https://netflix.com");
+    expect(formData.get("notes")).toBe("Compte familial");
+  });
+
   it("affiche l'erreur renvoyée par EditSubscription sans fermer la popup", async () => {
     vi.mocked(EditSubscription).mockResolvedValue({
       error: "Le montant doit être positif",

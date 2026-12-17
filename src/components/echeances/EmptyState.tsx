@@ -7,6 +7,7 @@ import {
   type CalendarContract,
 } from "@/modules/contracts/calendar";
 import AddContractButton from "@/components/contracts/AddContractButton";
+import { DEFAULT_PARAMS, hrefWith } from "./params";
 
 const MONTHS = [
   "janvier", "février", "mars", "avril", "mai", "juin",
@@ -21,10 +22,8 @@ const FREQUENCY_LABEL: Record<string, string> = {
 };
 
 interface EmptyStateProps {
-  /** Contrats après application du filtre courant. */
-  scoped: CalendarContract[];
-  totalContracts: number;
-  filterLabel: string | null;
+  contracts: CalendarContract[];
+  /** Nombre de mois couverts par la liste. */
   horizon: number;
   today: Date;
 }
@@ -54,14 +53,12 @@ const textSx = {
  * un écran vide sans explication se lit comme une panne.
  */
 export default function EmptyState({
-  scoped,
-  totalContracts,
-  filterLabel,
+  contracts,
   horizon,
   today,
 }: EmptyStateProps) {
   // Premier lancement : c'est le seul écran qui explique à quoi sert l'app.
-  if (totalContracts === 0) {
+  if (contracts.length === 0) {
     return (
       <Shell>
         <Typography sx={{ ...titleSx, fontSize: 28, letterSpacing: "-0.02em" }}>Bienvenue sur Klarity</Typography>
@@ -84,27 +81,9 @@ export default function EmptyState({
     );
   }
 
-  if (scoped.length === 0) {
-    return (
-      <Shell>
-        <Typography sx={titleSx}>
-          Aucun contrat dans «&nbsp;{filterLabel ?? "ce filtre"}&nbsp;»
-        </Typography>
-        <Typography sx={textSx}>
-          Ce filtre ne contient aucun contrat pour le moment.
-        </Typography>
-        <Box sx={{ pt: 1 }}>
-          <Button component={Link} href="/calendar" variant="outlined" size="small">
-            Voir toutes les échéances
-          </Button>
-        </Box>
-      </Shell>
-    );
-  }
-
-  // Des contrats existent ici, mais aucune occurrence sur l'horizon demandé :
+  // Des contrats existent, mais aucune occurrence sur la période de la liste :
   // on dit quand tombe la prochaine plutôt que d'afficher le vide.
-  const nexts = scoped
+  const nexts = contracts
     .map((contract) => ({ contract, date: getNextOccurrence(contract, today) }))
     .filter((x): x is { contract: CalendarContract; date: Date } => x.date !== null)
     .sort((a, b) => a.date.getTime() - b.date.getTime());
@@ -117,7 +96,7 @@ export default function EmptyState({
           Rien sur les {horizon} prochains mois
         </Typography>
         <Typography sx={textSx}>
-          {scoped.length} contrat{scoped.length > 1 ? "s" : ""} ici, mais la
+          {contracts.length} contrat{contracts.length > 1 ? "s" : ""} enregistré{contracts.length > 1 ? "s" : ""}, mais la
           prochaine échéance ({contract.name},{" "}
           {FREQUENCY_LABEL[contract.frequency] ?? contract.frequency}) tombe en{" "}
           {MONTHS[date.getMonth()]} {date.getFullYear()}.
@@ -125,11 +104,14 @@ export default function EmptyState({
         <Box sx={{ pt: 1 }}>
           <Button
             component={Link}
-            href="/calendar?liste=a-venir&horizon=12"
+            href={hrefWith(DEFAULT_PARAMS, {
+              vue: "calendrier",
+              mois: { year: date.getFullYear(), month: date.getMonth() },
+            })}
             variant="outlined"
             size="small"
           >
-            Élargir à 12 mois
+            Voir dans le calendrier
           </Button>
         </Box>
       </Shell>
@@ -140,13 +122,8 @@ export default function EmptyState({
     <Shell>
       <Typography sx={titleSx}>Plus aucune échéance à venir</Typography>
       <Typography sx={textSx}>
-        Les contrats de ce filtre sont des prélèvements uniques déjà passés.
+        Tes contrats sont des prélèvements uniques déjà passés.
       </Typography>
-      <Box sx={{ pt: 1 }}>
-        <Button component={Link} href="/calendar" variant="outlined" size="small">
-          Voir toutes les échéances
-        </Button>
-      </Box>
     </Shell>
   );
 }

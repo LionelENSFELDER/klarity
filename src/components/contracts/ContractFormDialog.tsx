@@ -34,6 +34,9 @@ const EMPTY_STATE = {
   anchorMonth: null as number | null,
   contractNumber: "",
   renewalDate: "",
+  clientPhone: "",
+  website: "",
+  notes: "",
 };
 
 // Popup de création / édition d'un contrat. En mode édition, elle est
@@ -64,6 +67,9 @@ export default function ContractFormDialog({
   const [anchorMonth, setAnchorMonth] = useState<number | null>(EMPTY_STATE.anchorMonth);
   const [contractNumber, setContractNumber] = useState(EMPTY_STATE.contractNumber);
   const [renewalDate, setRenewalDate] = useState(EMPTY_STATE.renewalDate);
+  const [clientPhone, setClientPhone] = useState(EMPTY_STATE.clientPhone);
+  const [website, setWebsite] = useState(EMPTY_STATE.website);
+  const [notes, setNotes] = useState(EMPTY_STATE.notes);
 
   useEffect(() => {
     if (!open) return;
@@ -87,6 +93,9 @@ export default function ContractFormDialog({
       setRenewalDate(
         contract.renewalDate ? contract.renewalDate.slice(0, 10) : "",
       );
+      setClientPhone(contract.clientPhone ?? "");
+      setWebsite(contract.website ?? "");
+      setNotes(contract.notes ?? "");
     } else {
       setName(EMPTY_STATE.name);
       setProvider(EMPTY_STATE.provider);
@@ -98,6 +107,9 @@ export default function ContractFormDialog({
       setAnchorMonth(new Date().getMonth());
       setContractNumber(EMPTY_STATE.contractNumber);
       setRenewalDate(EMPTY_STATE.renewalDate);
+      setClientPhone(EMPTY_STATE.clientPhone);
+      setWebsite(EMPTY_STATE.website);
+      setNotes(EMPTY_STATE.notes);
     }
   }, [open, mode, contract]);
 
@@ -133,6 +145,9 @@ export default function ContractFormDialog({
     if (contractNumber.trim())
       formData.set("contractNumber", contractNumber.trim());
     if (renewalDate) formData.set("renewalDate", renewalDate);
+    if (clientPhone.trim()) formData.set("clientPhone", clientPhone.trim());
+    if (website.trim()) formData.set("website", website.trim());
+    if (notes.trim()) formData.set("notes", notes.trim());
 
     try {
       const result =
@@ -190,6 +205,12 @@ export default function ContractFormDialog({
             onContractNumberChange={setContractNumber}
             renewalDate={renewalDate}
             onRenewalDateChange={setRenewalDate}
+            clientPhone={clientPhone}
+            onClientPhoneChange={setClientPhone}
+            website={website}
+            onWebsiteChange={setWebsite}
+            notes={notes}
+            onNotesChange={setNotes}
             anchorMonth={anchorMonth}
             onAnchorMonthChange={setAnchorMonth}
           />

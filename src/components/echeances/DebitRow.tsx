@@ -17,12 +17,7 @@ function renewsIn(contract: CalendarContract, year: number, month: number) {
 interface DebitRowProps {
   occurrence: Occurrence;
   categories: Category[];
-  today: Date;
   onOpen: (contract: CalendarContract) => void;
-  /** « Tout » liste des contrats, pas des occurrences : le jour n'a pas de sens. */
-  hideDay?: boolean;
-  /** Marque un prélèvement unique déjà passé dans la liste « Tout ». */
-  markPast?: boolean;
 }
 
 // Une ligne = une échéance : la pastille et le nom à gauche, le montant à
@@ -30,23 +25,13 @@ interface DebitRowProps {
 export default function DebitRow({
   occurrence,
   categories,
-  today,
   onOpen,
-  hideDay,
-  markPast,
 }: DebitRowProps) {
   const { date, contract } = occurrence;
   const category = findCategory(categories, contract.category);
   const orphan = category.slug === NO_CATEGORY.slug;
   const renews = renewsIn(contract, date.getFullYear(), date.getMonth());
-  const isPast =
-    markPast &&
-    contract.frequency === "once" &&
-    contract.startDate !== null &&
-    new Date(contract.startDate) < today;
-  const when = hideDay
-    ? getFrequencyLabel(contract.frequency).toLowerCase()
-    : `${getFrequencyLabel(contract.frequency).toLowerCase()} · le ${date.getDate() === 1 ? "1er" : date.getDate()}`;
+  const when = `${getFrequencyLabel(contract.frequency).toLowerCase()} · le ${date.getDate() === 1 ? "1er" : date.getDate()}`;
 
   return (
     <Box
@@ -112,9 +97,6 @@ export default function DebitRow({
               variant="outlined"
               sx={tagSx}
             />
-          )}
-          {isPast && (
-            <Chip label="prélèvement passé" size="small" variant="outlined" sx={tagSx} />
           )}
         </Stack>
       </Box>

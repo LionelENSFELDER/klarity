@@ -119,7 +119,6 @@ model Contract {
   
   // Dates
   startDate        DateTime? @map("start_date")
-  endDate          DateTime? @map("end_date")
   renewalDate      DateTime? @map("renewal_date")
   
   // Prélèvement
@@ -131,7 +130,6 @@ model Contract {
   // Contact
   clientPhone      String?  @map("client_phone")
   website          String?
-  advisorName      String?  @map("advisor_name")
   
   // Notes
   notes            String?

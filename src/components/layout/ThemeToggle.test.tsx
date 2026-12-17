@@ -6,7 +6,6 @@ import MuiThemeProvider from "@/components/providers/MuiThemeProvider";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/calendar",
-  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }));
 
@@ -14,8 +13,7 @@ function renderNav() {
   render(
     <MuiThemeProvider>
       <NavContent
-        categories={[]}
-        counts={{ aVenir: 0, mois: 0, tout: 0, byCategory: {}, orphans: 0, providers: [], monthTotal: 0, monthPaid: 0 }}
+        counts={{ monthTotal: 0, monthPaid: 0 }}
         user={{ name: "John Doe", email: "test@klarity.dev", image: null }}
       />
     </MuiThemeProvider>,

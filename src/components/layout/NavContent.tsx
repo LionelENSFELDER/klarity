@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   Box,
-  Collapse,
   IconButton,
   LinearProgress,
   Stack,
@@ -13,21 +11,17 @@ import {
   Typography,
 } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
-import SettingsIcon from "@mui/icons-material/Settings";
 import TuneIcon from "@mui/icons-material/Tune";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import ScheduleIcon from "@mui/icons-material/Schedule";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import InboxIcon from "@mui/icons-material/Inbox";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import InsightsIcon from "@mui/icons-material/Insights";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import AddIcon from "@mui/icons-material/Add";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import { formatEuro } from "@/modules/contracts/calendar";
-import { NO_CATEGORY, type Category } from "@/modules/categories/model";
 import AddContractButton from "@/components/contracts/AddContractButton";
-import { countBadgeSx, hatch } from "@/components/ui/surface";
+import { hatch } from "@/components/ui/surface";
 import UserMenu from "./UserMenu";
 import Logo from "./Logo";
 import {
@@ -37,17 +31,16 @@ import {
 } from "@/modules/contracts/sidebar";
 
 interface NavContentProps {
-  categories: Category[];
   counts: SidebarCounts;
   user: SidebarUser;
   /** Ferme le tiroir mobile après un clic ; inutile sur le rail desktop. */
   onNavigate?: () => void;
 }
 
-const LISTS = [
-  { id: "a-venir", label: "À venir", icon: ScheduleIcon },
-  { id: "mois", label: "Ce mois-ci", icon: CalendarMonthIcon },
-  { id: "tout", label: "Tout", icon: InboxIcon },
+const PAGES = [
+  { href: "/calendar", label: "Échéances", icon: CalendarMonthIcon },
+  { href: "/contrats", label: "Contrats", icon: DescriptionOutlinedIcon },
+  { href: "/tableau-de-bord", label: "Vue d'ensemble", icon: InsightsIcon },
 ] as const;
 
 const MONTHS = [
@@ -64,7 +57,7 @@ const currentSx = {
 } as const;
 
 // Chaque entrée est un lien : l'état vit dans l'URL, donc le retour
-// arrière fonctionne et une liste filtrée se partage.
+// arrière fonctionne.
 function NavLink({
   href,
   current,
@@ -124,97 +117,6 @@ function ThemeToggle() {
   );
 }
 
-/** Au-delà, la liste défile au lieu de pousser le reste du rail hors écran. */
-const SECTION_MAX_HEIGHT = 216;
-
-/**
- * Section repliable du rail. Le titre ouvre et ferme ; la liste est bornée
- * en hauteur et défile toute seule quand les entrées s'accumulent.
- */
-function NavSection({
-  title,
-  settingsTab,
-  children,
-}: {
-  title: string;
-  settingsTab?: string;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = useState(true);
-
-  return (
-    <Box sx={{ mt: 2 }}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        sx={{ pr: 0.5, pb: 0.75 }}
-      >
-        <Stack
-          component="button"
-          type="button"
-          direction="row"
-          alignItems="center"
-          spacing={0.25}
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            px: 1.5,
-            py: 0.5,
-            border: 0,
-            bgcolor: "transparent",
-            cursor: "pointer",
-            borderRadius: 1,
-            color: "text.secondary",
-            font: "inherit",
-            textAlign: "left",
-            "&:hover": { color: "text.primary" },
-          }}
-        >
-          <ExpandMoreIcon
-            sx={{
-              fontSize: 15,
-              transition: "transform 150ms",
-              transform: open ? "none" : "rotate(-90deg)",
-            }}
-          />
-          <Typography component="span" sx={{ fontSize: 12, color: "inherit" }}>
-            {title}
-          </Typography>
-        </Stack>
-        {settingsTab && (
-          <Tooltip title="Gérer">
-            <IconButton
-              component={Link}
-              href={`/reglages?onglet=${settingsTab}`}
-              size="small"
-              aria-label={`Gérer les ${title.toLowerCase()}`}
-              sx={{ color: "text.secondary", p: 0.3 }}
-            >
-              <SettingsIcon sx={{ fontSize: 14 }} />
-            </IconButton>
-          </Tooltip>
-        )}
-      </Stack>
-
-      <Collapse in={open} timeout="auto" unmountOnExit>
-        <Box
-          sx={{
-            maxHeight: SECTION_MAX_HEIGHT,
-            overflowY: "auto",
-            // Laisse respirer la barre de défilement quand elle apparaît.
-            pr: 0.25,
-          }}
-        >
-          <Stack spacing={0.25}>{children}</Stack>
-        </Box>
-      </Collapse>
-    </Box>
-  );
-}
-
 /** Où en est le mois : déjà prélevé, total, reste. */
 function MonthCard({ total, paid }: { total: number; paid: number }) {
   const today = new Date();
@@ -259,40 +161,19 @@ const textSx = {
   whiteSpace: "nowrap",
 } as const;
 
-const countSx = {
-  fontSize: 12,
-  color: "text.secondary",
-  fontVariantNumeric: "tabular-nums",
-} as const;
-
-const dotSx = { width: 10, height: 10, borderRadius: "50%", flex: "none" } as const;
-
 /**
  * Contenu de navigation, identique sur le rail desktop et dans le tiroir
  * mobile — une seule source de vérité pour les deux.
  */
 export default function NavContent({
-  categories,
   counts,
   user,
   onNavigate,
 }: NavContentProps) {
   // L'entrée courante se lit dans l'URL : pas de prop à faire descendre.
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const onSettings = pathname.startsWith("/reglages");
-  const onDashboard = pathname.startsWith("/tableau-de-bord");
   const onSupport = pathname.startsWith("/support");
-  const active = {
-    liste: searchParams.get("liste") ?? "a-venir",
-    categorie: searchParams.get("categorie"),
-    fournisseur: searchParams.get("fournisseur"),
-  };
-  const noFilter = !active.categorie && !active.fournisseur;
-  // Une catégorie sans contrat reste dans les réglages mais disparaît d'ici.
-  const shown = categories.filter((c) => (counts.byCategory[c.slug] ?? 0) > 0);
-  const isList = (id: string) =>
-    pathname.startsWith("/calendar") && noFilter && active.liste === id;
 
   return (
     <>
@@ -318,92 +199,19 @@ export default function NavContent({
     </Stack>
 
     <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 1.5, pb: 1.5 }}>
-      <Typography sx={{ fontSize: 12, color: "text.secondary", px: 1.5, pb: 0.75 }}>
-        Suivi
-      </Typography>
       <Stack spacing={0.25}>
-        <NavLink
-          onNavigate={onNavigate}
-          href="/tableau-de-bord"
-          current={onDashboard}
-        >
-          <InsightsIcon sx={{ fontSize: 18 }} />
-          <Typography sx={textSx}>Tableau de bord</Typography>
-        </NavLink>
-        {LISTS.map((l) => {
-          const Icon = l.icon;
-          const count =
-            l.id === "a-venir"
-              ? counts.aVenir
-              : l.id === "mois"
-                ? counts.mois
-                : counts.tout;
-          return (
-            <NavLink onNavigate={onNavigate} key={l.id} href={`/calendar?liste=${l.id}`} current={isList(l.id)}>
-              <Icon sx={{ fontSize: 18 }} />
-              <Typography sx={textSx}>{l.label}</Typography>
-              {/* Ce qui arrive est mis en avant ; les autres listes sont un simple total. */}
-              <Typography component="span" sx={l.id === "a-venir" ? countBadgeSx() : countSx}>
-                {count}
-              </Typography>
-            </NavLink>
-          );
-        })}
+        {PAGES.map(({ href, label, icon: Icon }) => (
+          <NavLink
+            key={href}
+            onNavigate={onNavigate}
+            href={href}
+            current={pathname.startsWith(href)}
+          >
+            <Icon sx={{ fontSize: 18 }} />
+            <Typography sx={textSx}>{label}</Typography>
+          </NavLink>
+        ))}
       </Stack>
-
-      <NavSection title="Catégories" settingsTab="categories">
-          {shown.map((cat) => (
-            <NavLink onNavigate={onNavigate}
-              key={cat.slug}
-              href={`/calendar?categorie=${encodeURIComponent(cat.slug)}`}
-              current={!onSettings && active.categorie === cat.slug}
-            >
-              <Box sx={{ ...dotSx, bgcolor: cat.color }} />
-              <Typography sx={textSx} title={cat.label}>
-                {cat.label}
-              </Typography>
-              <Typography sx={countSx}>{counts.byCategory[cat.slug]}</Typography>
-            </NavLink>
-          ))}
-
-          {counts.orphans > 0 && (
-            <NavLink onNavigate={onNavigate}
-              href={`/calendar?categorie=${NO_CATEGORY.slug}`}
-              current={!onSettings && active.categorie === NO_CATEGORY.slug}
-            >
-              <Box sx={{ ...dotSx, border: "1.5px dashed", borderColor: "text.secondary" }} />
-              <Typography sx={textSx}>{NO_CATEGORY.label}</Typography>
-              {/* À classer : demande une action, d'où la pastille d'alerte. */}
-              <Typography component="span" sx={countBadgeSx(true)}>
-                {counts.orphans}
-              </Typography>
-            </NavLink>
-          )}
-
-        {shown.length === 0 && counts.orphans === 0 && (
-          <Typography sx={{ px: 1, fontSize: 12, color: "text.secondary" }}>
-            Aucune catégorie utilisée
-          </Typography>
-        )}
-      </NavSection>
-
-      <NavSection title="Fournisseurs" settingsTab="fournisseurs">
-          {counts.providers.map((p) => (
-            <NavLink onNavigate={onNavigate}
-              key={p.name}
-              href={`/calendar?fournisseur=${encodeURIComponent(p.name)}`}
-              current={!onSettings && active.fournisseur === p.name}
-            >
-              <Box sx={{ ...dotSx, border: 1, borderColor: "text.secondary" }} />
-              <Typography sx={textSx} title={p.name}>
-                {p.name}
-              </Typography>
-              <Typography sx={countSx}>
-                {formatEuro(Math.round(p.monthlyCost))}
-              </Typography>
-            </NavLink>
-          ))}
-      </NavSection>
     </Box>
 
     <Stack spacing={1.25} sx={{ p: 1.5 }}>

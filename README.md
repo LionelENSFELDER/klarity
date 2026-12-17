@@ -48,7 +48,7 @@ oublié) s'affichent dans la console.
 
 ## Organisation
 
-- `src/app` : pages et routes (`/calendar`, `/tableau-de-bord`, `/reglages`, `/support`, pages d'auth et pages légales ; API d'auth, d'inscription, d'export et de remontée d'erreurs).
+- `src/app` : pages et routes (`/calendar`, `/contrats`, `/tableau-de-bord`, `/reglages`, `/support`, pages d'auth et pages légales ; API d'auth, d'inscription, d'export et de remontée d'erreurs).
 - `src/modules` : logique métier par domaine (`contracts`, `categories`, `auth`, `account`) — actions serveur, requêtes, calculs purs testés.
 - `src/components` : composants d'interface, rangés par écran.
 - `src/lib` : auth, révocation des sessions, Prisma, e-mails, thème, limitation des tentatives, journal d'erreurs, messages partagés.

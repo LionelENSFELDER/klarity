@@ -30,9 +30,6 @@ describe("buildSidebarCounts — mois en cours", () => {
         // Annuel prélevé en janvier : hors du mois.
         make({ id: "d", amount: 400, frequency: "annual", anchorMonth: 0, debitDay: 3 }),
       ],
-      [],
-      [],
-      3,
       TODAY,
     );
     expect(counts.monthTotal).toBe(127);

@@ -1,74 +1,49 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PARAMS, HORIZONS, hrefWith, parseParams } from "./params";
-
-describe("HORIZONS", () => {
-  // Régression : HORIZONS vivait dans un module "use client". Importée par la
-  // page serveur, la valeur devenait une référence proxy et `.includes`
-  // n'existait plus — la page renvoyait 500.
-  it("est un vrai tableau, utilisable côté serveur", () => {
-    expect(Array.isArray(HORIZONS)).toBe(true);
-    expect(typeof HORIZONS.includes).toBe("function");
-    expect([...HORIZONS]).toEqual([3, 6, 12]);
-  });
-});
+import { DEFAULT_PARAMS, hrefWith, parseParams, shiftMonth } from "./params";
 
 describe("parseParams", () => {
   it("applique les valeurs par défaut sur une URL nue", () => {
     expect(parseParams({})).toEqual(DEFAULT_PARAMS);
   });
 
-  it("lit une liste, une catégorie et un fournisseur valides", () => {
-    expect(parseParams({ liste: "mois", categorie: "energie" })).toMatchObject({
-      liste: "mois",
-      categorie: "energie",
-    });
-    expect(parseParams({ fournisseur: "EDF" }).fournisseur).toBe("EDF");
-  });
-
-  it("ignore une liste ou une vue inconnue", () => {
-    expect(parseParams({ liste: "n'importe quoi" }).liste).toBe("a-venir");
-    expect(parseParams({ vue: "grille" }).vue).toBe("liste");
+  it("lit une vue connue et ignore les autres", () => {
     expect(parseParams({ vue: "calendrier" }).vue).toBe("calendrier");
+    expect(parseParams({ vue: "liste" }).vue).toBe("liste");
+    expect(parseParams({ vue: "grille" }).vue).toBeNull();
   });
 
-  it("n'accepte qu'un horizon de la liste autorisée", () => {
-    expect(parseParams({ horizon: "6" }).horizon).toBe(6);
-    expect(parseParams({ horizon: "12" }).horizon).toBe(12);
-    expect(parseParams({ horizon: "7" }).horizon).toBe(3);
-    expect(parseParams({ horizon: "abc" }).horizon).toBe(3);
-    expect(parseParams({ horizon: "-1" }).horizon).toBe(3);
+  it("lit un mois AAAA-MM et rejette le reste", () => {
+    expect(parseParams({ mois: "2026-11" }).mois).toEqual({ year: 2026, month: 10 });
+    expect(parseParams({ mois: "2026-01" }).mois).toEqual({ year: 2026, month: 0 });
+    for (const mois of ["2026-13", "2026-00", "2026-1", "abc", "1999-05", ""]) {
+      expect(parseParams({ mois }).mois).toBeNull();
+    }
   });
 
   it("ne garde que la première valeur d'un paramètre répété", () => {
-    expect(parseParams({ categorie: ["auto", "energie"] }).categorie).toBe("auto");
+    expect(parseParams({ vue: ["liste", "calendrier"] }).vue).toBe("liste");
   });
+});
 
-  it("traite une chaîne vide comme absente", () => {
-    expect(parseParams({ categorie: "", fournisseur: "" })).toMatchObject({
-      categorie: null,
-      fournisseur: null,
-    });
+describe("shiftMonth", () => {
+  it("passe d'une année à l'autre", () => {
+    expect(shiftMonth({ year: 2026, month: 11 }, 1)).toEqual({ year: 2027, month: 0 });
+    expect(shiftMonth({ year: 2026, month: 0 }, -1)).toEqual({ year: 2025, month: 11 });
   });
 });
 
 describe("hrefWith", () => {
   it("omet les valeurs par défaut pour garder l'URL courte", () => {
     expect(hrefWith(DEFAULT_PARAMS, {})).toBe("/calendar");
-    expect(hrefWith(DEFAULT_PARAMS, { horizon: 3 })).toBe("/calendar");
   });
 
-  it("conserve les filtres actifs en changeant un seul paramètre", () => {
-    const params = { ...DEFAULT_PARAMS, categorie: "energie" };
-    expect(hrefWith(params, { horizon: 12 })).toBe(
-      "/calendar?categorie=energie&horizon=12",
+  it("change un paramètre en conservant l'autre", () => {
+    const params = { ...DEFAULT_PARAMS, vue: "calendrier" as const };
+    expect(hrefWith(params, { mois: { year: 2027, month: 0 } })).toBe(
+      "/calendar?vue=calendrier&mois=2027-01",
     );
-    expect(hrefWith(params, { vue: "calendrier" })).toBe(
-      "/calendar?categorie=energie&vue=calendrier",
+    expect(hrefWith({ vue: "calendrier", mois: { year: 2027, month: 0 } }, { vue: "liste" })).toBe(
+      "/calendar?vue=liste&mois=2027-01",
     );
-  });
-
-  it("encode les fournisseurs contenant des caractères spéciaux", () => {
-    const href = hrefWith(DEFAULT_PARAMS, { fournisseur: "E.D.F. & Cie" });
-    expect(href).toContain("fournisseur=E.D.F.+%26+Cie");
   });
 });

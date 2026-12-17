@@ -19,6 +19,7 @@ export default withAuth(
         // pas, les pages en ont besoin pour charger les contrats.
         if (
           pathname.startsWith("/calendar") ||
+          pathname.startsWith("/contrats") ||
           pathname.startsWith("/reglages") ||
           pathname.startsWith("/tableau-de-bord") ||
           pathname === "/"

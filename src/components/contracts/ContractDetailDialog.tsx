@@ -8,6 +8,7 @@ import {
   Button,
   Dialog,
   IconButton,
+  Link,
   Stack,
   Typography,
 } from "@mui/material";
@@ -47,6 +48,16 @@ function inMonths(contract: CalendarContract): string {
   if (names.length === 1) return ` ${names[0]}`;
   if (names.length === 4) return ` en ${names.slice(0, 3).join(", ")} et ${names[3]}`;
   return "";
+}
+
+/** Lien seulement pour http(s) : le serveur valide, la fiche ne fait pas confiance. */
+function siteLink(website: string) {
+  if (!/^https?:\/\//i.test(website) || !URL.canParse(website)) return website;
+  return (
+    <Link href={website} target="_blank" rel="noopener noreferrer">
+      {new URL(website).hostname.replace(/^www\./, "")}
+    </Link>
+  );
 }
 
 const PERIOD: Record<string, string> = {
@@ -193,7 +204,12 @@ function Detail({
       v: DATE_FORMAT.format(new Date(contract.renewalDate)),
     },
     contract.contractNumber && { k: "Référence contrat", v: contract.contractNumber },
-  ].filter((r): r is { k: string; v: string } => Boolean(r));
+    contract.clientPhone && {
+      k: "Service client",
+      v: <Link href={`tel:${contract.clientPhone.replace(/[^\d+]/g, "")}`}>{contract.clientPhone}</Link>,
+    },
+    contract.website && { k: "Site", v: siteLink(contract.website) },
+  ].filter((r): r is { k: string; v: string | React.JSX.Element } => Boolean(r));
 
   return (
     <Stack spacing={2.5}>
@@ -278,6 +294,12 @@ function Detail({
           </Stack>
         ))}
       </Box>
+
+      {contract.notes && (
+        <Typography sx={{ fontSize: 14, color: "text.secondary", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+          {contract.notes}
+        </Typography>
+      )}
 
       {upcoming.length > 1 && (
         <Stack spacing={0.75}>

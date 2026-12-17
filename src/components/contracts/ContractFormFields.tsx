@@ -47,6 +47,12 @@ interface ContractFormFieldsProps {
   onContractNumberChange: (value: string) => void;
   renewalDate: string;
   onRenewalDateChange: (value: string) => void;
+  clientPhone: string;
+  onClientPhoneChange: (value: string) => void;
+  website: string;
+  onWebsiteChange: (value: string) => void;
+  notes: string;
+  onNotesChange: (value: string) => void;
   /** Mois de référence (0-11) d'un trimestriel ou d'un annuel. */
   anchorMonth: number | null;
   onAnchorMonthChange: (value: number) => void;
@@ -125,6 +131,12 @@ export default function ContractFormFields({
   onContractNumberChange,
   renewalDate,
   onRenewalDateChange,
+  clientPhone,
+  onClientPhoneChange,
+  website,
+  onWebsiteChange,
+  notes,
+  onNotesChange,
   anchorMonth,
   onAnchorMonthChange,
 }: ContractFormFieldsProps) {
@@ -344,6 +356,34 @@ export default function ContractFormFields({
               fullWidth
             />
           </Stack>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+            <TextField
+              label="Téléphone du service client (optionnel)"
+              type="tel"
+              value={clientPhone}
+              onChange={(e) => onClientPhoneChange(e.target.value)}
+              slotProps={{ htmlInput: { maxLength: 32 } }}
+              fullWidth
+            />
+            <TextField
+              label="Site ou espace client (optionnel)"
+              type="url"
+              value={website}
+              onChange={(e) => onWebsiteChange(e.target.value)}
+              placeholder="edf.fr"
+              slotProps={{ htmlInput: { maxLength: 200 } }}
+              fullWidth
+            />
+          </Stack>
+          <TextField
+            label="Notes (optionnel)"
+            value={notes}
+            onChange={(e) => onNotesChange(e.target.value)}
+            multiline
+            minRows={2}
+            slotProps={{ htmlInput: { maxLength: 1000 } }}
+            fullWidth
+          />
         </Section>
       </Stack>
 

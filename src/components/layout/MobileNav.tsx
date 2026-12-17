@@ -1,23 +1,20 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { Box, Drawer, IconButton } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import type { Category } from "@/modules/categories/model";
 import type { SidebarCounts, SidebarUser } from "@/modules/contracts/sidebar";
 import NavContent from "./NavContent";
 
 interface MobileNavProps {
-  categories: Category[];
   counts: SidebarCounts;
   user: SidebarUser;
 }
 
-// Le tiroir rend exactement le même contenu que le rail desktop : listes,
-// catégories, fournisseurs, réglages, profil. L'app étant surtout utilisée
-// sur mobile, rien ne doit être réservé au grand écran.
+// Le tiroir rend exactement le même contenu que le rail desktop : pages,
+// réglages, profil. L'app étant surtout utilisée sur mobile, rien ne doit
+// être réservé au grand écran.
 export default function MobileNav({
-  categories,
   counts,
   user,
 }: MobileNavProps) {
@@ -55,15 +52,11 @@ export default function MobileNav({
           aria-label="Navigation"
           sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}
         >
-          {/* useSearchParams exige une frontière Suspense hors rendu dynamique */}
-          <Suspense fallback={null}>
-            <NavContent
-              categories={categories}
-              counts={counts}
-              user={user}
-              onNavigate={() => setOpen(false)}
-            />
-          </Suspense>
+          <NavContent
+            counts={counts}
+            user={user}
+            onNavigate={() => setOpen(false)}
+          />
         </Box>
       </Drawer>
     </>

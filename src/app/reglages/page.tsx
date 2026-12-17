@@ -3,17 +3,11 @@ import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { Box, Tab, Tabs, Typography } from "@mui/material";
 import { getCategories } from "@/modules/categories/queries";
-import {
-  getAllContracts,
-  getCalendarContracts,
-  getProviders,
-} from "@/modules/contracts/queries";
+import { getCalendarContracts } from "@/modules/contracts/queries";
 import { monthlyCost } from "@/modules/contracts/calendar";
 import { buildSidebarCounts } from "@/modules/contracts/sidebar";
 import AppSidebar from "@/components/layout/AppSidebar";
 import CategorySettings from "@/components/settings/CategorySettings";
-import ProviderSettings from "@/components/settings/ProviderSettings";
-import ContractSettings from "@/components/settings/ContractSettings";
 import AccountSettings from "@/components/settings/AccountSettings";
 import { prisma } from "@/lib/db";
 
@@ -22,9 +16,7 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const ONGLETS = [
-  { id: "contrats", label: "Contrats" },
   { id: "categories", label: "Catégories" },
-  { id: "fournisseurs", label: "Fournisseurs" },
   { id: "compte", label: "Compte" },
 ] as const;
 
@@ -44,13 +36,11 @@ export default async function ReglagesPage({
   const asked = Array.isArray(raw.onglet) ? raw.onglet[0] : raw.onglet;
   const onglet: Onglet = ONGLETS.some((o) => o.id === asked)
     ? (asked as Onglet)
-    : "contrats";
+    : "categories";
 
-  const [categories, contracts, allContracts, providers] = await Promise.all([
+  const [categories, contracts] = await Promise.all([
     getCategories(),
     getCalendarContracts(),
-    getAllContracts(),
-    getProviders(),
   ]);
 
   const usage: Record<string, { count: number; monthlyCost: number }> = {};
@@ -69,25 +59,19 @@ export default async function ReglagesPage({
         ?.password,
     );
 
-  const counts = buildSidebarCounts(contracts, categories, providers, 3, new Date());
+  const counts = buildSidebarCounts(contracts, new Date());
   const tabCounts: Record<Onglet, number | null> = {
-    contrats: allContracts.length,
     categories: categories.length,
-    fournisseurs: providers.length,
     compte: null,
   };
 
   return (
     <Box sx={{ display: "flex", flex: 1, minHeight: 0 }}>
-      <AppSidebar
-        categories={categories}
-        counts={counts}
-        user={session.user}
-      />
+      <AppSidebar counts={counts} user={session.user} />
       <Box sx={{ flex: 1, minWidth: 0, overflowY: "auto" }}>
         <Box sx={{ px: { xs: 2, md: 3 }, pt: { xs: 1, md: 3 }, pb: 5, maxWidth: 1200 }}>
           <Typography sx={{ color: "text.secondary", fontSize: 14 }}>
-            Contrats, catégories, fournisseurs et compte
+            Catégories et compte
           </Typography>
           <Typography
             component="h1"
@@ -123,14 +107,8 @@ export default async function ReglagesPage({
             ))}
           </Tabs>
 
-          {onglet === "contrats" && (
-            <ContractSettings contracts={allContracts} categories={categories} />
-          )}
           {onglet === "categories" && (
             <CategorySettings categories={categories} usage={usage} />
-          )}
-          {onglet === "fournisseurs" && (
-            <ProviderSettings providers={providers} />
           )}
           {onglet === "compte" && (
             <AccountSettings email={session.user.email ?? ""} hasPassword={hasPassword} />

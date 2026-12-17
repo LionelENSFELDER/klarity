@@ -4,6 +4,13 @@
 Version : brouillon v0.1 — issu des échanges de cadrage
 
 > Mise à jour v1 : l'import de documents (PDF) est retiré du périmètre.
+>
+> Mise à jour v2 (17 décembre 2026, retour aux bases) : ajoutés au périmètre la
+> modification, l'archivage et la suppression d'un contrat, une liste « À venir »
+> (vue par défaut sur mobile), une page Contrats, les coordonnées du contrat
+> (téléphone, site, notes) et une vue d'ensemble limitée au Sankey
+> catégories → fournisseurs et au classement des contrats par coût mensuel.
+> Restent hors périmètre : filtres, fusion de fournisseurs, graphiques d'analyse.
 
 ---
 

@@ -62,6 +62,21 @@ const subscriptionSchema = z
     debitDate: z.string().max(32).optional(), // date complète pour "une fois"
     contractNumber: z.string().trim().max(TEXT_MAX, TOO_LONG).optional(),
     renewalDate: z.string().max(32).optional(),
+    clientPhone: z
+      .string()
+      .trim()
+      .max(32, "32 caractères maximum")
+      .regex(/^[+\d\s().-]*$/, "Numéro de téléphone invalide")
+      .optional(),
+    // Rendu en lien : seuls http et https passent, jamais javascript:.
+    website: z
+      .string()
+      .trim()
+      .max(200, "200 caractères maximum")
+      .transform((v) => (v && !/^https?:\/\//i.test(v) ? `https://${v}` : v))
+      .refine((v) => !v || URL.canParse(v), "Adresse du site invalide")
+      .optional(),
+    notes: z.string().trim().max(1000, "1000 caractères maximum").optional(),
   })
   .refine(
     (data) =>
@@ -73,6 +88,24 @@ const subscriptionSchema = z
       path: ["debitDay"],
     },
   );
+
+function parseSubscription(formData: FormData) {
+  return subscriptionSchema.safeParse({
+    name: formData.get("name"),
+    provider: formData.get("provider") ?? undefined,
+    category: formData.get("category"),
+    amount: parseAmount(formData.get("amount")),
+    frequency: formData.get("frequency"),
+    debitDay: parseAmount(formData.get("debitDay")),
+    anchorMonth: parseAmount(formData.get("anchorMonth")),
+    debitDate: formData.get("debitDate") ?? undefined,
+    contractNumber: formData.get("contractNumber") ?? undefined,
+    renewalDate: formData.get("renewalDate") ?? undefined,
+    clientPhone: formData.get("clientPhone") ?? undefined,
+    website: formData.get("website") ?? undefined,
+    notes: formData.get("notes") ?? undefined,
+  });
+}
 
 export async function CreateSubscription(formData: FormData) {
   const userId = await getSessionUserId();
@@ -87,18 +120,7 @@ export async function CreateSubscription(formData: FormData) {
     };
   }
 
-  const parsed = subscriptionSchema.safeParse({
-    name: formData.get("name"),
-    provider: formData.get("provider") ?? undefined,
-    category: formData.get("category"),
-    amount: parseAmount(formData.get("amount")),
-    frequency: formData.get("frequency"),
-    debitDay: parseAmount(formData.get("debitDay")),
-    anchorMonth: parseAmount(formData.get("anchorMonth")),
-    debitDate: formData.get("debitDate") ?? undefined,
-    contractNumber: formData.get("contractNumber") ?? undefined,
-    renewalDate: formData.get("renewalDate") ?? undefined,
-  });
+  const parsed = parseSubscription(formData);
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Formulaire invalide" };
@@ -130,6 +152,9 @@ export async function CreateSubscription(formData: FormData) {
       startDate: debitDate,
       contractNumber: data.contractNumber || null,
       renewalDate: parseDate(data.renewalDate),
+      clientPhone: data.clientPhone || null,
+      website: data.website || null,
+      notes: data.notes || null,
     },
   });
 
@@ -145,18 +170,7 @@ export async function EditSubscription(id: string, formData: FormData) {
   const userId = await getSessionUserId();
   const existing = await assertIsUserOwnContrat(id, userId);
 
-  const parsed = subscriptionSchema.safeParse({
-    name: formData.get("name"),
-    provider: formData.get("provider") ?? undefined,
-    category: formData.get("category"),
-    amount: parseAmount(formData.get("amount")),
-    frequency: formData.get("frequency"),
-    debitDay: parseAmount(formData.get("debitDay")),
-    anchorMonth: parseAmount(formData.get("anchorMonth")),
-    debitDate: formData.get("debitDate") ?? undefined,
-    contractNumber: formData.get("contractNumber") ?? undefined,
-    renewalDate: formData.get("renewalDate") ?? undefined,
-  });
+  const parsed = parseSubscription(formData);
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Formulaire invalide" };
@@ -192,6 +206,9 @@ export async function EditSubscription(id: string, formData: FormData) {
       startDate: debitDate,
       contractNumber: data.contractNumber || null,
       renewalDate: parseDate(data.renewalDate),
+      clientPhone: data.clientPhone || null,
+      website: data.website || null,
+      notes: data.notes || null,
       updatedAt: new Date(),
     },
   });
@@ -227,7 +244,7 @@ export async function SetContractArchived(
   });
 
   revalidatePath("/calendar");
-  revalidatePath("/reglages");
+  revalidatePath("/contrats");
   return { success: true };
 }
 
@@ -240,6 +257,6 @@ export async function DeleteContract(id: string): Promise<Result> {
   await prisma.contract.delete({ where: { id } });
 
   revalidatePath("/calendar");
-  revalidatePath("/reglages");
+  revalidatePath("/contrats");
   return { success: true };
 }

@@ -1,6 +1,6 @@
 # Klarity — rapport sur l'application
 
-_État au 30 novembre 2026, branche `master` (à jour avec `develop`)._
+_État au 30 novembre 2026, branche `master` (à jour avec `develop`). Section 1 mise à jour le 17 décembre 2026 pour la branche `core-back-to-basics` (retour au périmètre de départ, voir `claude/scope.md`)._
 
 Klarity centralise les contrats et abonnements du quotidien (assurances,
 énergie, télécom, streaming, crédits…) et montre ce qui sera prélevé, et quand.
@@ -37,40 +37,41 @@ E-mails envoyés (texte brut, via Resend) :
 ### Contrats
 
 - Création, modification, archivage et restauration, suppression.
-- Champs : nom, fournisseur (optionnel), catégorie, montant, fréquence
-  (mensuelle, trimestrielle, annuelle), jour de prélèvement, mois de référence
-  pour les fréquences trimestrielle et annuelle, date de renouvellement,
-  référence du contrat.
+- Champs : nom, fournisseur (texte libre, optionnel), catégorie, montant,
+  fréquence (une fois, mensuelle, trimestrielle, annuelle), jour de
+  prélèvement, mois de référence pour les fréquences trimestrielle et
+  annuelle, date de renouvellement, référence du contrat, téléphone du service
+  client, site ou espace client, notes.
 - Le formulaire montre un aperçu en direct sur ordinateur.
-- Fiche détail d'un contrat accessible depuis les listes.
+- Fiche détail d'un contrat, avec appel du service client et lien vers le site
+  en un clic, accessible depuis le calendrier, la liste « À venir » et la page
+  Contrats.
 
 ### Échéances (`/calendar`, écran principal)
 
-- Trois listes : **À venir**, **Ce mois-ci**, **Tout**.
-- Deux vues : liste, ou calendrier mensuel avec les prélèvements de chaque jour.
-- Horizon de 3, 6 ou 12 mois. Chaque mois a une hauteur fixe et défile
-  indépendamment des autres.
-- Filtres par catégorie et par fournisseur depuis le menu de gauche (sections
-  dépliables). Les filtres sont portés par l'URL, donc partageables et
-  conservés au rechargement.
-- Synthèse : total sur la période et part du mois déjà prélevée.
+- Deux vues : calendrier mensuel (mois précédent / suivant, détail du jour) et
+  liste **À venir** sur 3 mois.
+- Sans choix explicite, le calendrier s'affiche sur grand écran et la liste sur
+  mobile. Le choix et le mois affiché sont portés par l'URL (`?vue=`, `?mois=AAAA-MM`).
+- Synthèse du mois affiché : total, déjà prélevé, reste.
 
-### Tableau de bord (`/tableau-de-bord`)
+### Contrats (`/contrats`)
 
-- Indicateurs : coût mensuel lissé, coût annuel, nombre de contrats actifs,
-  montant restant à prélever ce mois-ci.
+- Tous les contrats, archivés compris : recherche, filtre par statut, tri,
+  fiche, modification, archivage et restauration, suppression.
+
+### Vue d'ensemble (`/tableau-de-bord`)
+
+- Coût mensuel lissé et coût annuel.
 - Diagramme de Sankey qui répartit le coût mensuel par catégorie puis par
-  fournisseur.
-- Prélèvements mois par mois, répartition par catégorie, distribution des
-  prélèvements dans le mois, renouvellements à venir ou dépassés, postes les
-  plus lourds.
+  fournisseur. Les noms de fournisseurs sont comparés sans tenir compte de la
+  casse.
+- Contrats du plus cher au moins cher, ramenés au mois.
 
 ### Réglages (`/reglages`)
 
-- **Contrats** : filtre par statut, tri, modification, archivage, suppression.
 - **Catégories** : création, renommage, couleur, suppression avec choix de la
   catégorie qui récupère les contrats.
-- **Fournisseurs** : renommage, fusion de deux fournisseurs.
 - **Compte** : mot de passe, sessions, export, suppression.
 
 ### Transverse
@@ -93,7 +94,7 @@ E-mails envoyés (texte brut, via Resend) :
 | Données          | Prisma 6, PostgreSQL chez Neon (connexion poolée à l'exécution, directe pour les migrations) |
 | Validation       | zod 4                                                                                        |
 | E-mails          | API HTTP Resend, appelée avec `fetch` sans SDK                                               |
-| Tests            | Vitest 4, happy-dom, Testing Library (23 fichiers, 178 tests)                                |
+| Tests            | Vitest 4, happy-dom, Testing Library (24 fichiers, 167 tests)                                |
 | Qualité          | ESLint 9 (`eslint-config-next`), `tsc`                                                       |
 | Hébergement      | Vercel pour l'application, Neon pour la base                                                 |
 
@@ -123,7 +124,7 @@ prisma/          Schéma, migrations, données de démo
    - `contracts` : actions serveur (créer, modifier, archiver, supprimer),
      requêtes, et calculs purs testés unitairement (`calendar.ts`, `dashboard.ts`,
      `sidebar.ts`).
-   - `categories` : catégories et fournisseurs (renommer, fusionner).
+   - `categories` : catégories (créer, renommer, recolorer, supprimer).
    - `auth` : inscription, vérification d'adresse, jetons à usage unique, mots
      de passe.
    - `account` : suppression du compte, révocation des sessions.
@@ -132,7 +133,7 @@ prisma/          Schéma, migrations, données de démo
    à l'utilisateur.
 
 3. **`src/components`** : `echeances`, `dashboard`, `settings`, `contracts`
-   (formulaire, fiche), `layout` (menu latéral, navigation mobile), `ui`
+   (liste, formulaire, fiche), `layout` (menu latéral, navigation mobile), `ui`
    (styles de surface partagés du design system : `cardSx`, `scrollBoxSx`…),
    `providers` (thème, notifications).
 4. **`src/lib`** :
@@ -300,7 +301,7 @@ Les points restants sont des améliorations qui ne bloquent pas l'ouverture.
 - [ ] Gérer le fuseau horaire de l'utilisateur : « aujourd'hui » et le mois en cours sont calculés dans le fuseau du serveur (UTC sur Vercel)
 - [x] Supprimer par migration les colonnes `icon_type` et `icon_value` de `contracts`, que plus rien n'utilise depuis le retrait des icônes
 - [x] Ne plus utiliser les colonnes héritées `monthly_amount` et `annual_amount`, encore écrites et lues en repli de `amount`, puis les supprimer
-- [ ] Décider du sort des colonnes `client_phone`, `website`, `advisor_name`, `notes` et `end_date` de `contracts` : aucun écran ne les affiche ni ne les modifie, et l'export ne les inclut pas. Les supprimer, ou les ajouter au formulaire et à l'export (RGPD : une donnée conservée doit être exportable)
+- [x] Colonnes inutilisées de `contracts` : `client_phone`, `website` et `notes` sont dans le formulaire et la fiche (l'export inclut déjà toutes les colonnes) ; `advisor_name` et `end_date`, vides en production, sont supprimées par la migration `20261217150000_drop_unused_contract_columns`, à appliquer
 
 ### Ménage du dépôt
 

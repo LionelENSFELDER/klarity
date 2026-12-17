@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
-import { monthlyCost, type CalendarContract } from "./calendar";
+import type { CalendarContract } from "./calendar";
 
 /**
  * Contrats actifs formatés pour la vue calendrier.
@@ -29,29 +29,10 @@ export const getCalendarContracts = cache(async (): Promise<CalendarContract[]> 
     anchorMonth: c.anchorMonth,
     startDate: c.startDate?.toISOString() ?? null,
     renewalDate: c.renewalDate?.toISOString() ?? null,
+    clientPhone: c.clientPhone,
+    website: c.website,
+    notes: c.notes,
   }));
-});
-
-/**
- * Fournisseurs de l'utilisateur, triés par coût mensuel décroissant.
- * La liste se déduit des contrats : un fournisseur sans contrat n'existe pas.
- */
-export const getProviders = cache(async (): Promise<
-  { name: string; count: number; monthlyCost: number }[]
-> => {
-  const contracts = await getCalendarContracts();
-  const byName = new Map<string, { count: number; monthlyCost: number }>();
-
-  for (const c of contracts) {
-    const entry = byName.get(c.provider) ?? { count: 0, monthlyCost: 0 };
-    entry.count += 1;
-    entry.monthlyCost += monthlyCost(c);
-    byName.set(c.provider, entry);
-  }
-
-  return [...byName.entries()]
-    .map(([name, v]) => ({ name, ...v }))
-    .sort((a, b) => b.monthlyCost - a.monthlyCost || a.name.localeCompare(b.name, "fr"));
 });
 
 /**
@@ -90,6 +71,9 @@ export async function getAllContracts(): Promise<ManagedContract[]> {
     anchorMonth: c.anchorMonth,
     startDate: c.startDate?.toISOString() ?? null,
     renewalDate: c.renewalDate?.toISOString() ?? null,
+    clientPhone: c.clientPhone,
+    website: c.website,
+    notes: c.notes,
     status: c.status,
     createdAt: c.createdAt.toISOString(),
   }));

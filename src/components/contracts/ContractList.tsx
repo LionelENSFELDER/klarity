@@ -20,7 +20,6 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
 import EditIcon from "@mui/icons-material/EditOutlined";
 import ArchiveIcon from "@mui/icons-material/ArchiveOutlined";
@@ -35,11 +34,13 @@ import {
   formatEuro,
   getNextOccurrence,
   monthlyCost,
+  type CalendarContract,
 } from "@/modules/contracts/calendar";
 import { findCategory, NO_CATEGORY, type Category } from "@/modules/categories/model";
 import { getFrequencyLabel } from "@/modules/contracts/categories";
-import ContractFormDialog from "@/components/contracts/ContractFormDialog";
-import ContractAvatar from "@/components/contracts/ContractAvatar";
+import ContractFormDialog from "./ContractFormDialog";
+import ContractDetailDialog from "./ContractDetailDialog";
+import ContractAvatar from "./ContractAvatar";
 
 const MONTHS = [
   "janv.", "févr.", "mars", "avr.", "mai", "juin",
@@ -49,17 +50,17 @@ const MONTHS = [
 type StatusFilter = "actifs" | "archives" | "tous";
 type SortKey = "montant" | "nom" | "echeance";
 
-interface ContractSettingsProps {
+interface ContractListProps {
   contracts: ManagedContract[];
   categories: Category[];
 }
 
 const isArchived = (c: ManagedContract) => c.status !== "active";
 
-export default function ContractSettings({
+export default function ContractList({
   contracts,
   categories,
-}: ContractSettingsProps) {
+}: ContractListProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -67,7 +68,8 @@ export default function ContractSettings({
   const [status, setStatus] = useState<StatusFilter>("actifs");
   const [sort, setSort] = useState<SortKey>("montant");
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [editing, setEditing] = useState<ManagedContract | null>(null);
+  const [editing, setEditing] = useState<CalendarContract | null>(null);
+  const [viewing, setViewing] = useState<ManagedContract | null>(null);
   const [creating, setCreating] = useState(false);
 
   const today = useMemo(() => new Date(), []);
@@ -236,7 +238,23 @@ export default function ContractSettings({
                   >
                     <ContractAvatar contract={contract} category={category} size={36} />
 
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                    {/* La fiche archive : on ne l'ouvre que pour un contrat actif. */}
+                    <Box
+                      component={archived ? "div" : "button"}
+                      type={archived ? undefined : "button"}
+                      onClick={archived ? undefined : () => setViewing(contract)}
+                      sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        p: 0,
+                        border: 0,
+                        bgcolor: "transparent",
+                        color: "inherit",
+                        font: "inherit",
+                        textAlign: "left",
+                        cursor: archived ? "default" : "pointer",
+                      }}
+                    >
                       <Stack direction="row" alignItems="center" spacing={0.75}>
                         <Typography
                           title={contract.name}
@@ -380,12 +398,6 @@ export default function ContractSettings({
             })}
           </Stack>
         )}
-
-        <Box sx={{ px: 2.5, py: 2, borderTop: 1, borderColor: "divider" }}>
-          <Button variant="outlined" onClick={() => setCreating(true)} startIcon={<AddIcon />}>
-            Nouveau contrat
-          </Button>
-        </Box>
       </Box>
 
       {archivedCount > 0 && status === "actifs" && (
@@ -405,6 +417,13 @@ export default function ContractSettings({
           setCreating(false);
           router.refresh();
         }}
+      />
+      <ContractDetailDialog
+        contract={viewing}
+        categories={categories}
+        today={today}
+        onClose={() => setViewing(null)}
+        onEdit={setEditing}
       />
       <ContractFormDialog
         open={editing !== null}

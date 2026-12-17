@@ -1,7 +1,6 @@
 import { getSession } from "@/lib/session";
 import { AppBar, Box, Toolbar } from "@mui/material";
-import { getCalendarContracts, getProviders } from "@/modules/contracts/queries";
-import { getCategories } from "@/modules/categories/queries";
+import { getCalendarContracts } from "@/modules/contracts/queries";
 import { buildSidebarCounts, getUserInitials } from "@/modules/contracts/sidebar";
 import UserMenu from "./UserMenu";
 import MobileNav from "./MobileNav";
@@ -17,18 +16,7 @@ const Header = async () => {
 
   // Les mêmes données que le rail desktop, pour que le tiroir mobile soit
   // complet. `cache` les dédoublonne avec celles demandées par la page.
-  const [contracts, categories, providers] = await Promise.all([
-    getCalendarContracts(),
-    getCategories(),
-    getProviders(),
-  ]);
-  const counts = buildSidebarCounts(
-    contracts,
-    categories,
-    providers,
-    3,
-    new Date(),
-  );
+  const counts = buildSidebarCounts(await getCalendarContracts(), new Date());
 
   return (
     <AppBar
@@ -43,7 +31,7 @@ const Header = async () => {
       }}
     >
       <Toolbar sx={{ gap: 1.5, px: 2 }}>
-        <MobileNav categories={categories} counts={counts} user={session.user} />
+        <MobileNav counts={counts} user={session.user} />
         <Box sx={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "center" }}>
           <Logo withName />
         </Box>

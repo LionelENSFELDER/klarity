@@ -94,4 +94,40 @@ describe("ContractDetailDialog", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Supprimer définitivement" }));
     expect(DeleteContract).toHaveBeenCalledWith("z1");
   });
+
+  it("affiche les coordonnées, avec des liens d'appel et de site", () => {
+    render(
+      <ContractDetailDialog
+        contract={{
+          ...contract,
+          clientPhone: "09 69 32 15 15",
+          website: "https://www.zenith.fr/espace-client",
+          notes: "Conseiller : M. Martin",
+        }}
+        categories={categories}
+        today={TODAY}
+        onClose={vi.fn()}
+        onEdit={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "09 69 32 15 15" })).toHaveAttribute("href", "tel:0969321515");
+    const site = screen.getByRole("link", { name: "zenith.fr" });
+    expect(site).toHaveAttribute("href", "https://www.zenith.fr/espace-client");
+    expect(site).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByText("Conseiller : M. Martin")).toBeInTheDocument();
+  });
+
+  it("n'affiche jamais en lien un site qui n'est pas en http(s)", () => {
+    render(
+      <ContractDetailDialog
+        contract={{ ...contract, website: "javascript:alert(1)" }}
+        categories={categories}
+        today={TODAY}
+        onClose={vi.fn()}
+        onEdit={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("javascript:alert(1)")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
 });

@@ -12,6 +12,10 @@ export interface CalendarContract {
   anchorMonth: number | null; // 0-11
   startDate: string | null; // ISO — date du prélèvement unique (frequency "once")
   renewalDate: string | null; // ISO
+  // Coordonnées : seule la fiche du contrat les lit.
+  clientPhone?: string | null;
+  website?: string | null;
+  notes?: string | null;
 }
 
 export interface DayDebit {

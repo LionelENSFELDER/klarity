@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Box, Stack, Typography } from "@mui/material";
+import Link from "next/link";
+import { Box, IconButton, Stack, Typography } from "@mui/material";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import {
   daysInMonth,
   formatEuro,
@@ -33,6 +36,9 @@ interface MonthGridProps {
   year: number;
   month: number;
   today: Date;
+  /** Liens vers le mois précédent et le suivant. */
+  prevHref: string;
+  nextHref: string;
   /** Ouvre le contrat depuis une ligne du détail du jour. */
   onSelect: (contract: CalendarContract) => void;
 }
@@ -48,6 +54,8 @@ export default function MonthGrid({
   year,
   month,
   today,
+  prevHref,
+  nextHref,
   onSelect,
 }: MonthGridProps) {
   const byDay = new Map<number, CalendarContract[]>();
@@ -104,9 +112,20 @@ export default function MonthGrid({
           gap={1.5}
           sx={{ mb: 1.75 }}
         >
-          <Typography component="h2" sx={{ fontSize: 21, fontWeight: 400, textTransform: "capitalize" }}>
-            {MONTHS[month]} {year}
-          </Typography>
+          <Stack direction="row" alignItems="center" spacing={0.5}>
+            <IconButton component={Link} href={prevHref} aria-label="Mois précédent" size="small">
+              <ChevronLeftIcon />
+            </IconButton>
+            <Typography
+              component="h2"
+              sx={{ fontSize: 21, fontWeight: 400, textTransform: "capitalize", minWidth: "9ch", textAlign: "center" }}
+            >
+              {MONTHS[month]} {year}
+            </Typography>
+            <IconButton component={Link} href={nextHref} aria-label="Mois suivant" size="small">
+              <ChevronRightIcon />
+            </IconButton>
+          </Stack>
           <Stack direction="row" flexWrap="wrap" columnGap={2.25} rowGap={0.5} sx={{ fontSize: 13, color: "text.secondary" }}>
             <span>Total <Box component="strong" sx={{ color: "text.primary" }}>{euro(monthTotal)}</Box></span>
             <span>Prélevé <Box component="strong" sx={{ color: "text.primary" }}>{euro(paid)}</Box></span>

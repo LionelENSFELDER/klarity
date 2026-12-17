@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import EcheancesView, { type EcheancesSummary } from "./EcheancesView";
+import EcheancesView from "./EcheancesView";
 import type { EcheancesParams } from "./params";
 import type { CalendarContract } from "@/modules/contracts/calendar";
 import type { Category } from "@/modules/categories/model";
@@ -43,39 +43,17 @@ const make = (over: Partial<CalendarContract>): CalendarContract => ({
 
 const TODAY_ISO = new Date(2026, 9, 18).toISOString();
 
-const params: EcheancesParams = {
-  liste: "a-venir",
-  categorie: null,
-  fournisseur: null,
-  vue: "liste",
-  horizon: 3,
-};
-
-// Résumé neutre : ses montants ne doivent pas se confondre avec ceux testés.
-const summary: EcheancesSummary = {
-  remainingThisMonth: 0,
-  remainingCount: 0,
-  nextMonthTotal: 0,
-  smoothedMonthly: 0,
-  contractCount: 0,
-  renewalsSoon: 0,
-  next: null,
-  renewals: [],
-  categories: [],
-};
+const liste: EcheancesParams = { vue: "liste", mois: null };
 
 function renderView(
   contracts: CalendarContract[],
-  over: Partial<EcheancesParams> = {},
-  totalContracts = contracts.length,
+  params: EcheancesParams = liste,
 ) {
   return render(
     <EcheancesView
       contracts={contracts}
-      totalContracts={totalContracts}
       categories={categories}
-      params={{ ...params, ...over }}
-      summary={summary}
+      params={params}
       todayISO={TODAY_ISO}
     />,
   );
@@ -95,7 +73,7 @@ describe("EcheancesView – liste des échéances", () => {
     renderView([
       make({ id: "a", name: "Netflix", amount: 20, debitDay: 25 }),
       make({ id: "b", name: "Spotify", amount: 15.5, debitDay: 25 }),
-    ], { horizon: 3 });
+    ]);
 
     // Un intercalaire par jour, pas par contrat.
     expect(screen.getAllByText("Dimanche 25 octobre")).toHaveLength(1);
@@ -110,10 +88,15 @@ describe("EcheancesView – liste des échéances", () => {
     expect(screen.getAllByText("Netflix")).toHaveLength(3);
   });
 
-  it("affiche le total de la période dans l'en-tête", () => {
+  it("totalise la période en pied de liste", () => {
     renderView([make({ amount: 10, debitDay: 25 })]);
-    expect(screen.getByText("sur la période")).toBeInTheDocument();
-    expect(screen.getByText("30 €")).toBeInTheDocument();
+    expect(screen.getByText("30 € sur 3 mois")).toBeInTheDocument();
+    expect(screen.getByText("3 échéances")).toBeInTheDocument();
+  });
+
+  it("n'affiche pas le calendrier quand la liste est choisie", () => {
+    renderView([make({ debitDay: 25 })]);
+    expect(screen.queryByTestId("calendar-day-25")).not.toBeInTheDocument();
   });
 
   it("ouvre la fiche au clic sur une ligne, puis l'édition depuis la fiche", async () => {
@@ -133,30 +116,31 @@ describe("EcheancesView – liste des échéances", () => {
 });
 
 describe("EcheancesView – états vides", () => {
-  it("distingue l'absence de contrat de l'absence d'échéance", () => {
-    renderView([], {}, 0);
-    expect(screen.getByText("Bienvenue sur Klarity")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Ajouter mon premier contrat/ })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Résumé" })).not.toBeInTheDocument();
+  it("accueille un nouveau compte, quelle que soit la vue", () => {
+    for (const vue of ["liste", "calendrier", null] as const) {
+      const { unmount } = renderView([], { vue, mois: null });
+      expect(screen.getByText("Bienvenue sur Klarity")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Ajouter mon premier contrat/ })).toBeInTheDocument();
+      expect(screen.queryByTestId("calendar-day-1")).not.toBeInTheDocument();
+      unmount();
+    }
   });
 
-  it("annonce la prochaine échéance quand l'horizon est trop court", () => {
+  it("annonce la prochaine échéance quand la liste est vide", () => {
     // Contrat annuel ancré en mars : rien sur 3 mois à partir d'octobre.
     renderView([make({ frequency: "annual", anchorMonth: 2, debitDay: 20 })]);
 
     expect(screen.getByText("Rien sur les 3 prochains mois")).toBeInTheDocument();
     expect(screen.getByText(/tombe en mars 2027/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Élargir à 12 mois/ })).toBeInTheDocument();
-  });
-
-  it("signale un filtre de catégorie sans contrat", () => {
-    renderView([], { categorie: "energie" }, 4);
-    expect(screen.getByText(/Aucun contrat dans/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Voir dans le calendrier/ })).toHaveAttribute(
+      "href",
+      "/calendar?vue=calendrier&mois=2027-03",
+    );
   });
 });
 
 describe("EcheancesView – vue calendrier", () => {
-  const calendrier = { vue: "calendrier" as const };
+  const calendrier: EcheancesParams = { vue: "calendrier", mois: null };
 
   it("affiche la grille du mois", () => {
     renderView([make({ debitDay: 25 })], calendrier);
@@ -228,5 +212,19 @@ describe("EcheancesView – vue calendrier", () => {
 
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("heading", { name: "Netflix Famille" })).toBeInTheDocument();
+  });
+
+  it("affiche le mois demandé et propose les mois voisins", () => {
+    renderView([make({ debitDay: 25 })], { vue: "calendrier", mois: { year: 2027, month: 0 } });
+
+    expect(screen.getByRole("heading", { name: "janvier 2027" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mois précédent" })).toHaveAttribute(
+      "href",
+      "/calendar?vue=calendrier&mois=2026-12",
+    );
+    expect(screen.getByRole("link", { name: "Mois suivant" })).toHaveAttribute(
+      "href",
+      "/calendar?vue=calendrier&mois=2027-02",
+    );
   });
 });
