@@ -264,6 +264,11 @@ export default function NavContent({
         </Box>
         <ThemeToggle />
       </Stack>
+      {process.env.NEXT_PUBLIC_APP_VERSION && (
+        <Typography sx={{ fontSize: 11, color: "text.secondary", textAlign: "center" }}>
+          {process.env.NEXT_PUBLIC_APP_VERSION}
+        </Typography>
+      )}
     </Stack>
   </>
   );

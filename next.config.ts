@@ -1,4 +1,22 @@
 import type { NextConfig } from "next";
+import { execSync } from "node:child_process";
+import { version } from "./package.json";
+
+/** Commit déployé : fourni par Vercel au build, sinon lu dans git, vide hors dépôt. */
+function commitSha(): string {
+  const sha = process.env.VERCEL_GIT_COMMIT_SHA;
+  if (sha) return sha.slice(0, 7);
+  try {
+    return execSync("git rev-parse --short=7 HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim();
+  } catch {
+    return "";
+  }
+}
+
+// Figée au build, affichée en bas du menu : « v0.1.0 · a989876 ».
+const appVersion = [`v${version}`, commitSha()].filter(Boolean).join(" · ");
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -20,6 +38,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_APP_VERSION: appVersion },
   async headers() {
     return [
       {
