@@ -38,6 +38,7 @@ import {
 } from "@/modules/contracts/calendar";
 import { findCategory, NO_CATEGORY, type Category } from "@/modules/categories/model";
 import { getFrequencyLabel } from "@/modules/contracts/categories";
+import { matchesSearch } from "@/modules/contracts/search";
 import ContractFormDialog from "./ContractFormDialog";
 import ContractDetailDialog from "./ContractDetailDialog";
 import ContractAvatar from "./ContractAvatar";
@@ -115,15 +116,10 @@ export default function ContractList({
     );
 
   const visible = useMemo(() => {
-    const needle = search.trim().toLowerCase();
     const filtered = contracts.filter((c) => {
       if (status === "actifs" && isArchived(c)) return false;
       if (status === "archives" && !isArchived(c)) return false;
-      if (!needle) return true;
-      return (
-        c.name.toLowerCase().includes(needle) ||
-        c.provider.toLowerCase().includes(needle)
-      );
+      return matchesSearch(c, search);
     });
 
     return [...filtered].sort((a, b) => {

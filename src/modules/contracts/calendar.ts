@@ -13,6 +13,7 @@ export interface CalendarContract {
   startDate: string | null; // ISO — date du prélèvement unique (frequency "once")
   renewalDate: string | null; // ISO
   // Coordonnées : seule la fiche du contrat les lit.
+  clientNumber?: string | null;
   clientPhone?: string | null;
   website?: string | null;
   notes?: string | null;

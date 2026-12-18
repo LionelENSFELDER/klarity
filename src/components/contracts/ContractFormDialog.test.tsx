@@ -109,7 +109,7 @@ describe("ContractFormDialog – mode édition", () => {
       <ContractFormDialog
         open
         mode="edit"
-        contract={{ ...contract, clientPhone: "09 69 32 15 15", website: "https://netflix.com", notes: null }}
+        contract={{ ...contract, clientNumber: "CLI-7", clientPhone: "09 69 32 15 15", website: "https://netflix.com", notes: null }}
         onClose={() => {}}
       />,
     );
@@ -121,6 +121,7 @@ describe("ContractFormDialog – mode édition", () => {
     await waitFor(() => expect(EditSubscription).toHaveBeenCalledTimes(1));
     const [, formData] = vi.mocked(EditSubscription).mock.calls[0];
     expect(formData.get("clientPhone")).toBe("09 69 32 15 15");
+    expect(formData.get("clientNumber")).toBe("CLI-7");
     expect(formData.get("website")).toBe("https://netflix.com");
     expect(formData.get("notes")).toBe("Compte familial");
   });

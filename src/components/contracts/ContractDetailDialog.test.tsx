@@ -5,6 +5,7 @@ import ContractDetailDialog from "./ContractDetailDialog";
 import { DeleteContract, SetContractArchived } from "@/modules/contracts/actions";
 import type { CalendarContract } from "@/modules/contracts/calendar";
 import type { Category } from "@/modules/categories/model";
+import { NotifyProvider } from "@/components/providers/NotifyProvider";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
@@ -115,6 +116,30 @@ describe("ContractDetailDialog", () => {
     expect(site).toHaveAttribute("href", "https://www.zenith.fr/espace-client");
     expect(site).toHaveAttribute("rel", "noopener noreferrer");
     expect(screen.getByText("Conseiller : M. Martin")).toBeInTheDocument();
+  });
+
+  it("copie la référence et le numéro client en un clic", async () => {
+    // setup() remplace le presse-papiers par un double que readText relit.
+    const user = userEvent.setup();
+    render(
+      <NotifyProvider>
+        <ContractDetailDialog
+          contract={{ ...contract, clientNumber: "SOC-42" }}
+          categories={categories}
+          today={TODAY}
+          onClose={vi.fn()}
+          onEdit={vi.fn()}
+        />
+      </NotifyProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Copier la référence" }));
+    expect(await navigator.clipboard.readText()).toBe("ZA-118734");
+    expect(await screen.findByText("Référence copiée")).toBeInTheDocument();
+
+    expect(screen.getByText("N° client")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Copier le numéro client" }));
+    expect(await navigator.clipboard.readText()).toBe("SOC-42");
   });
 
   it("n'affiche jamais en lien un site qui n'est pas en http(s)", () => {

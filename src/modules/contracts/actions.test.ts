@@ -37,10 +37,11 @@ beforeEach(() => {
 describe("CreateSubscription – coordonnées", () => {
   it("enregistre téléphone, site et notes, et complète le site sans protocole", async () => {
     const result = await CreateSubscription(
-      form({ clientPhone: "+33 9 69 32 15 15", website: "edf.fr", notes: "Espace client : n° 123" }),
+      form({ clientNumber: " 600123 ", clientPhone: "+33 9 69 32 15 15", website: "edf.fr", notes: "Espace client : n° 123" }),
     );
     expect(result).toEqual({ success: true });
     expect(saved()).toMatchObject({
+      clientNumber: "600123",
       clientPhone: "+33 9 69 32 15 15",
       website: "https://edf.fr",
       notes: "Espace client : n° 123",
@@ -49,7 +50,7 @@ describe("CreateSubscription – coordonnées", () => {
 
   it("enregistre null pour les champs absents", async () => {
     await CreateSubscription(form({}));
-    expect(saved()).toMatchObject({ clientPhone: null, website: null, notes: null });
+    expect(saved()).toMatchObject({ clientNumber: null, clientPhone: null, website: null, notes: null });
   });
 
   it("refuse un numéro qui contient autre chose que des chiffres", async () => {

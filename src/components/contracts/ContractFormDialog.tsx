@@ -33,6 +33,7 @@ const EMPTY_STATE = {
   // Mois de référence par défaut : le mois en cours, comme côté serveur.
   anchorMonth: null as number | null,
   contractNumber: "",
+  clientNumber: "",
   renewalDate: "",
   clientPhone: "",
   website: "",
@@ -66,6 +67,7 @@ export default function ContractFormDialog({
   const [debitDate, setDebitDate] = useState(EMPTY_STATE.debitDate);
   const [anchorMonth, setAnchorMonth] = useState<number | null>(EMPTY_STATE.anchorMonth);
   const [contractNumber, setContractNumber] = useState(EMPTY_STATE.contractNumber);
+  const [clientNumber, setClientNumber] = useState(EMPTY_STATE.clientNumber);
   const [renewalDate, setRenewalDate] = useState(EMPTY_STATE.renewalDate);
   const [clientPhone, setClientPhone] = useState(EMPTY_STATE.clientPhone);
   const [website, setWebsite] = useState(EMPTY_STATE.website);
@@ -90,6 +92,7 @@ export default function ContractFormDialog({
           : "",
       );
       setContractNumber(contract.contractNumber ?? "");
+      setClientNumber(contract.clientNumber ?? "");
       setRenewalDate(
         contract.renewalDate ? contract.renewalDate.slice(0, 10) : "",
       );
@@ -106,6 +109,7 @@ export default function ContractFormDialog({
       setDebitDate(EMPTY_STATE.debitDate);
       setAnchorMonth(new Date().getMonth());
       setContractNumber(EMPTY_STATE.contractNumber);
+      setClientNumber(EMPTY_STATE.clientNumber);
       setRenewalDate(EMPTY_STATE.renewalDate);
       setClientPhone(EMPTY_STATE.clientPhone);
       setWebsite(EMPTY_STATE.website);
@@ -144,6 +148,7 @@ export default function ContractFormDialog({
     }
     if (contractNumber.trim())
       formData.set("contractNumber", contractNumber.trim());
+    if (clientNumber.trim()) formData.set("clientNumber", clientNumber.trim());
     if (renewalDate) formData.set("renewalDate", renewalDate);
     if (clientPhone.trim()) formData.set("clientPhone", clientPhone.trim());
     if (website.trim()) formData.set("website", website.trim());
@@ -203,6 +208,8 @@ export default function ContractFormDialog({
             onDebitDateChange={setDebitDate}
             contractNumber={contractNumber}
             onContractNumberChange={setContractNumber}
+            clientNumber={clientNumber}
+            onClientNumberChange={setClientNumber}
             renewalDate={renewalDate}
             onRenewalDateChange={setRenewalDate}
             clientPhone={clientPhone}

@@ -40,12 +40,15 @@ E-mails envoyés (texte brut, via Resend) :
 - Champs : nom, fournisseur (texte libre, optionnel), catégorie, montant,
   fréquence (une fois, mensuelle, trimestrielle, annuelle), jour de
   prélèvement, mois de référence pour les fréquences trimestrielle et
-  annuelle, date de renouvellement, référence du contrat, téléphone du service
-  client, site ou espace client, notes.
+  annuelle, date de renouvellement, référence du contrat, numéro client,
+  téléphone du service client, site ou espace client, notes.
 - Le formulaire montre un aperçu en direct sur ordinateur.
-- Fiche détail d'un contrat, avec appel du service client et lien vers le site
-  en un clic, accessible depuis le calendrier, la liste « À venir » et la page
-  Contrats.
+- Fiche détail d'un contrat, avec appel du service client, lien vers le site
+  et copie de la référence et du numéro client en un clic, accessible depuis le
+  calendrier, la liste « À venir » et la page Contrats.
+- Recherche disponible sur toutes les pages (en-tête mobile, rail desktop) :
+  nom, fournisseur, référence ou numéro client, sans tenir compte des accents ;
+  elle ouvre directement la fiche.
 
 ### Échéances (`/calendar`, écran principal)
 
@@ -93,7 +96,7 @@ E-mails envoyés (texte brut, via Resend) :
 | Données          | Prisma 6, PostgreSQL chez Neon (connexion poolée à l'exécution, directe pour les migrations) |
 | Validation       | zod 4                                                                                        |
 | E-mails          | API HTTP Resend, appelée avec `fetch` sans SDK                                               |
-| Tests            | Vitest 4, happy-dom, Testing Library (24 fichiers, 167 tests)                                |
+| Tests            | Vitest 4, happy-dom, Testing Library (26 fichiers, 174 tests)                                |
 | Qualité          | ESLint 9 (`eslint-config-next`), `tsc`                                                       |
 | Hébergement      | Vercel pour l'application, Neon pour la base                                                 |
 

@@ -16,6 +16,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import EditIcon from "@mui/icons-material/EditOutlined";
 import ArchiveIcon from "@mui/icons-material/ArchiveOutlined";
 import DeleteIcon from "@mui/icons-material/DeleteOutline";
+import CopyIcon from "@mui/icons-material/ContentCopy";
 import {
   debitMonths,
   formatEuro,
@@ -57,6 +58,28 @@ function siteLink(website: string) {
     <Link href={website} target="_blank" rel="noopener noreferrer">
       {new URL(website).hostname.replace(/^www\./, "")}
     </Link>
+  );
+}
+
+/**
+ * Valeur à dicter ou à coller ailleurs (service client, formulaire) : un
+ * bouton la copie, la sélection à la main étant pénible sur mobile.
+ */
+function Copyable({ value, label, copied }: { value: string; label: string; copied: string }) {
+  const notify = useNotify();
+  // clipboard n'existe qu'en contexte sécurisé (https, localhost) : l'erreur
+  // est rattrapée par la promesse plutôt que de casser le clic.
+  const copy = () =>
+    Promise.resolve()
+      .then(() => navigator.clipboard.writeText(value))
+      .then(() => notify(copied), () => notify("Copie impossible : sélectionnez le texte"));
+  return (
+    <Stack component="span" direction="row" alignItems="center" justifyContent="flex-end" spacing={0.5}>
+      <Box component="span" sx={{ overflowWrap: "anywhere" }}>{value}</Box>
+      <IconButton size="small" aria-label={`Copier ${label}`} onClick={copy} sx={{ my: -0.5 }}>
+        <CopyIcon sx={{ fontSize: 16 }} />
+      </IconButton>
+    </Stack>
   );
 }
 
@@ -203,7 +226,14 @@ function Detail({
       k: "Renouvellement",
       v: DATE_FORMAT.format(new Date(contract.renewalDate)),
     },
-    contract.contractNumber && { k: "Référence contrat", v: contract.contractNumber },
+    contract.contractNumber && {
+      k: "Référence contrat",
+      v: <Copyable value={contract.contractNumber} label="la référence" copied="Référence copiée" />,
+    },
+    contract.clientNumber && {
+      k: "N° client",
+      v: <Copyable value={contract.clientNumber} label="le numéro client" copied="Numéro client copié" />,
+    },
     contract.clientPhone && {
       k: "Service client",
       v: <Link href={`tel:${contract.clientPhone.replace(/[^\d+]/g, "")}`}>{contract.clientPhone}</Link>,
@@ -296,9 +326,12 @@ function Detail({
       </Box>
 
       {contract.notes && (
-        <Typography sx={{ fontSize: 14, color: "text.secondary", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-          {contract.notes}
-        </Typography>
+        <Box sx={{ borderRadius: 1, bgcolor: "background.default", px: 2.25, py: 2 }}>
+          <Typography sx={{ fontSize: 12, color: "text.secondary", mb: 0.5 }}>Notes</Typography>
+          <Typography sx={{ fontSize: 14, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            {contract.notes}
+          </Typography>
+        </Box>
       )}
 
       {upcoming.length > 1 && (

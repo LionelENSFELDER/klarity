@@ -45,6 +45,8 @@ interface ContractFormFieldsProps {
   onDebitDateChange: (value: string) => void;
   contractNumber: string;
   onContractNumberChange: (value: string) => void;
+  clientNumber: string;
+  onClientNumberChange: (value: string) => void;
   renewalDate: string;
   onRenewalDateChange: (value: string) => void;
   clientPhone: string;
@@ -129,6 +131,8 @@ export default function ContractFormFields({
   onDebitDateChange,
   contractNumber,
   onContractNumberChange,
+  clientNumber,
+  onClientNumberChange,
   renewalDate,
   onRenewalDateChange,
   clientPhone,
@@ -342,20 +346,27 @@ export default function ContractFormFields({
         <Section title="3 · Détails" hint="optionnels">
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
             <TextField
-              label="Date de renouvellement / échéance (optionnel)"
-              type="date"
-              value={renewalDate}
-              onChange={(e) => onRenewalDateChange(e.target.value)}
-              slotProps={{ inputLabel: { shrink: true } }}
-              fullWidth
-            />
-            <TextField
               label="Référence contrat (optionnel)"
               value={contractNumber}
               onChange={(e) => onContractNumberChange(e.target.value)}
               fullWidth
             />
+            <TextField
+              label="N° client (optionnel)"
+              value={clientNumber}
+              onChange={(e) => onClientNumberChange(e.target.value)}
+              helperText="Numéro client, de sociétaire, d'adhérent…"
+              fullWidth
+            />
           </Stack>
+          <TextField
+            label="Date de renouvellement / échéance (optionnel)"
+            type="date"
+            value={renewalDate}
+            onChange={(e) => onRenewalDateChange(e.target.value)}
+            slotProps={{ inputLabel: { shrink: true } }}
+            fullWidth
+          />
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
             <TextField
               label="Téléphone du service client (optionnel)"

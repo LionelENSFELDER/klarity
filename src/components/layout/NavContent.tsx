@@ -35,6 +35,8 @@ interface NavContentProps {
   user: SidebarUser;
   /** Ferme le tiroir mobile après un clic ; inutile sur le rail desktop. */
   onNavigate?: () => void;
+  /** Recherche de contrat, sous la marque (rail desktop seulement). */
+  search?: React.ReactNode;
 }
 
 const PAGES = [
@@ -169,6 +171,7 @@ export default function NavContent({
   counts,
   user,
   onNavigate,
+  search,
 }: NavContentProps) {
   // L'entrée courante se lit dans l'URL : pas de prop à faire descendre.
   const pathname = usePathname();
@@ -183,6 +186,7 @@ export default function NavContent({
       <Box sx={{ px: 1 }}>
         <Logo withName />
       </Box>
+      {search}
       {counts.monthTotal > 0 && (
         <MonthCard total={counts.monthTotal} paid={counts.monthPaid} />
       )}

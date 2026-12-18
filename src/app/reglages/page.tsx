@@ -67,7 +67,7 @@ export default async function ReglagesPage({
 
   return (
     <Box sx={{ display: "flex", flex: 1, minHeight: 0 }}>
-      <AppSidebar counts={counts} user={session.user} />
+      <AppSidebar counts={counts} user={session.user} contracts={contracts} categories={categories} />
       <Box sx={{ flex: 1, minWidth: 0, overflowY: "auto" }}>
         <Box sx={{ px: { xs: 2, md: 3 }, pt: { xs: 1, md: 3 }, pb: 5, maxWidth: 1200 }}>
           <Typography sx={{ color: "text.secondary", fontSize: 14 }}>

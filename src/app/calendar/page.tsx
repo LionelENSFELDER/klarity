@@ -35,7 +35,7 @@ export default async function CalendarPage({
   return (
     <CategoriesProvider categories={categories}>
       <Box sx={{ display: "flex", flex: 1, minHeight: 0 }}>
-        <AppSidebar counts={buildSidebarCounts(contracts, today)} user={session.user} />
+        <AppSidebar counts={buildSidebarCounts(contracts, today)} user={session.user} contracts={contracts} categories={categories} />
         <EcheancesView
           contracts={contracts}
           categories={categories}

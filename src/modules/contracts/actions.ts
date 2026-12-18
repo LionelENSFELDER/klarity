@@ -61,6 +61,7 @@ const subscriptionSchema = z
       .nullable(),
     debitDate: z.string().max(32).optional(), // date complète pour "une fois"
     contractNumber: z.string().trim().max(TEXT_MAX, TOO_LONG).optional(),
+    clientNumber: z.string().trim().max(TEXT_MAX, TOO_LONG).optional(),
     renewalDate: z.string().max(32).optional(),
     clientPhone: z
       .string()
@@ -100,6 +101,7 @@ function parseSubscription(formData: FormData) {
     anchorMonth: parseAmount(formData.get("anchorMonth")),
     debitDate: formData.get("debitDate") ?? undefined,
     contractNumber: formData.get("contractNumber") ?? undefined,
+    clientNumber: formData.get("clientNumber") ?? undefined,
     renewalDate: formData.get("renewalDate") ?? undefined,
     clientPhone: formData.get("clientPhone") ?? undefined,
     website: formData.get("website") ?? undefined,
@@ -152,6 +154,7 @@ export async function CreateSubscription(formData: FormData) {
       startDate: debitDate,
       contractNumber: data.contractNumber || null,
       renewalDate: parseDate(data.renewalDate),
+      clientNumber: data.clientNumber || null,
       clientPhone: data.clientPhone || null,
       website: data.website || null,
       notes: data.notes || null,
@@ -206,6 +209,7 @@ export async function EditSubscription(id: string, formData: FormData) {
       startDate: debitDate,
       contractNumber: data.contractNumber || null,
       renewalDate: parseDate(data.renewalDate),
+      clientNumber: data.clientNumber || null,
       clientPhone: data.clientPhone || null,
       website: data.website || null,
       notes: data.notes || null,

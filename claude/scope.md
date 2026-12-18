@@ -9,8 +9,13 @@ Version : brouillon v0.1 — issu des échanges de cadrage
 > modification, l'archivage et la suppression d'un contrat, une liste « À venir »
 > (vue par défaut sur mobile), une page Contrats, les coordonnées du contrat
 > (téléphone, site, notes) et une vue d'ensemble limitée au Sankey
-> catégories → fournisseurs et au classement des contrats par coût mensuel.
+> catégories → fournisseurs. Le classement par coût mensuel est le tri par
+> défaut de la page Contrats, qui affiche aussi le coût sur un an.
 > Restent hors périmètre : filtres, fusion de fournisseurs, graphiques d'analyse.
+>
+> Mise à jour v3 (18 décembre 2026, accès rapide) : numéro client à côté de la
+> référence, copie de ces deux numéros en un clic depuis la fiche, recherche
+> disponible sur toutes les pages qui ouvre directement la fiche.
 
 ---
 
