@@ -3,7 +3,6 @@ import {
   OTHER_PROVIDERS,
   getCategoryProviderFlows,
   getSmoothedMonthlyCost,
-  getTopContracts,
 } from "./dashboard";
 import type { CalendarContract } from "./calendar";
 import type { Category } from "@/modules/categories/model";
@@ -30,21 +29,6 @@ const categories: Category[] = [
   { id: "1", slug: "abonnement", label: "Abonnements", color: "#f472b6", position: 0 },
   { id: "2", slug: "energie", label: "Énergie", color: "#fbbf24", position: 1 },
 ];
-
-describe("getTopContracts", () => {
-  it("classe par coût ramené au mois, pas par montant brut", () => {
-    // 1200 € par an pèse moins qu'un abonnement de 150 € par mois.
-    const top = getTopContracts(
-      [
-        make({ id: "annuel", amount: 1200, frequency: "annual", anchorMonth: 0 }),
-        make({ id: "mensuel", amount: 150 }),
-      ],
-    );
-    expect(top.map((x) => x.contract.id)).toEqual(["mensuel", "annuel"]);
-    expect(top[1].monthlyCost).toBe(100);
-  });
-
-});
 
 describe("getSmoothedMonthlyCost", () => {
   it("ramène chaque fréquence au mois avant d'additionner", () => {

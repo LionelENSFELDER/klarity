@@ -66,7 +66,6 @@ E-mails envoyés (texte brut, via Resend) :
 - Diagramme de Sankey qui répartit le coût mensuel par catégorie puis par
   fournisseur. Les noms de fournisseurs sont comparés sans tenir compte de la
   casse.
-- Contrats du plus cher au moins cher, ramenés au mois.
 
 ### Réglages (`/reglages`)
 

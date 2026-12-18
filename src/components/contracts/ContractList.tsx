@@ -57,6 +57,15 @@ interface ContractListProps {
 
 const isArchived = (c: ManagedContract) => c.status !== "active";
 
+/**
+ * Coût sur un an, affiché sous le montant. Inutile pour un annuel (même
+ * chiffre) et sans objet pour un ponctuel.
+ */
+function yearlyLabel(c: ManagedContract): string | null {
+  if (c.frequency !== "monthly" && c.frequency !== "quarterly") return null;
+  return `${formatEuro(Math.round(monthlyCost(c) * 12 * 100) / 100)}/an`;
+}
+
 export default function ContractList({
   contracts,
   categories,
@@ -128,7 +137,8 @@ export default function ContractList({
         if (!db) return -1;
         return da.getTime() - db.getTime();
       }
-      return b.amount - a.amount;
+      // Ramené au mois : une assurance annuelle de 1 200 € pèse 100 €/mois.
+      return monthlyCost(b) - monthlyCost(a);
     });
   }, [contracts, search, status, sort, today]);
 
@@ -188,7 +198,7 @@ export default function ContractList({
             onChange={(e) => setSort(e.target.value as SortKey)}
             sx={{ minWidth: 170 }}
           >
-            <MenuItem value="montant">Montant</MenuItem>
+            <MenuItem value="montant">Coût par mois</MenuItem>
             <MenuItem value="nom">Nom</MenuItem>
             <MenuItem value="echeance">Prochaine échéance</MenuItem>
           </TextField>
@@ -205,7 +215,8 @@ export default function ContractList({
             {visible.length > 1 ? "s" : ""}
           </Typography>
           <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
-            {formatEuro(Math.round(activeMonthly))}/mois en actifs
+            {formatEuro(Math.round(activeMonthly))}/mois ·{" "}
+            {formatEuro(Math.round(activeMonthly * 12))}/an en actifs
           </Typography>
         </Stack>
 
@@ -222,6 +233,7 @@ export default function ContractList({
               const orphan = category.slug === NO_CATEGORY.slug;
               const archived = isArchived(contract);
               const next = archived ? null : getNextOccurrence(contract, today);
+              const yearly = yearlyLabel(contract);
 
               return (
                 <Box key={contract.id} sx={{ borderTop: 1, borderColor: "divider" }}>
@@ -275,7 +287,8 @@ export default function ContractList({
                       <Typography sx={{ fontSize: 12, color: "text.secondary", mt: "2px" }}>
                         {/* Sur mobile le montant passe ici : la colonne de droite manquait de place pour le nom. */}
                         <Box component="span" sx={{ display: { sm: "none" }, fontWeight: 500, color: "text.primary" }}>
-                          {formatEuro(contract.amount)} ·{" "}
+                          {formatEuro(contract.amount)}
+                          {yearly && ` (${yearly})`} ·{" "}
                         </Box>
                         {contract.provider} · {category.label} ·{" "}
                         {getFrequencyLabel(contract.frequency)}
@@ -305,9 +318,16 @@ export default function ContractList({
                       {category.label}
                     </Box>
 
-                    <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 14, fontWeight: 500, minWidth: 72, textAlign: "right", whiteSpace: "nowrap" }}>
-                      {formatEuro(contract.amount)}
-                    </Typography>
+                    <Box sx={{ display: { xs: "none", sm: "block" }, minWidth: 72, textAlign: "right", whiteSpace: "nowrap" }}>
+                      <Typography sx={{ fontSize: 14, fontWeight: 500 }}>
+                        {formatEuro(contract.amount)}
+                      </Typography>
+                      {yearly && (
+                        <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+                          {yearly}
+                        </Typography>
+                      )}
+                    </Box>
 
                     <Stack direction="row" spacing={0.25}>
                       <Tooltip title="Modifier">

@@ -8,7 +8,6 @@ import { buildSidebarCounts } from "@/modules/contracts/sidebar";
 import {
   getCategoryProviderFlows,
   getSmoothedMonthlyCost,
-  getTopContracts,
 } from "@/modules/contracts/dashboard";
 import AppSidebar from "@/components/layout/AppSidebar";
 import DashboardView from "@/components/dashboard/DashboardView";
@@ -37,7 +36,6 @@ export default async function TableauDeBordPage() {
   const data = {
     contractCount: contracts.length,
     smoothedMonthly: getSmoothedMonthlyCost(contracts),
-    top: getTopContracts(contracts),
     categoryList: categories,
     flows: getCategoryProviderFlows(contracts, categories, SANKEY_PROVIDERS),
   };

@@ -87,6 +87,20 @@ describe("ContractList – liste", () => {
     expect(screen.getByText(/Netflix · Abonnement · Mensuel/)).toBeInTheDocument();
   });
 
+  it("affiche le coût sur un an des mensuels et trimestriels, et le total annuel", () => {
+    const trimestriel = make({ id: "t", name: "Eau", provider: "Veolia", amount: 45, frequency: "quarterly", anchorMonth: 0 });
+    const annuel = make({ id: "y", name: "Assurance", provider: "Maif", amount: 300, frequency: "annual", anchorMonth: 0 });
+    renderList([base, trimestriel, annuel]);
+
+    // Le mobile et le desktop ont chacun leur emplacement : deux occurrences.
+    expect(screen.getAllByText(/^240 €\/an$/).length).toBeGreaterThan(0); // 20 € × 12
+    expect(screen.getAllByText(/^180 €\/an$/).length).toBeGreaterThan(0); // 45 € × 4
+    // Un annuel n'affiche pas son coût annuel : c'est déjà son montant.
+    expect(screen.queryByText(/3\s600 €\/an/)).toBeNull();
+    // Total : (20 + 15 + 25) €/mois = 60 €/mois = 720 €/an.
+    expect(screen.getByText(/60 €\/mois · 720 €\/an en actifs/)).toBeInTheDocument();
+  });
+
   it("masque les contrats archivés par défaut et les retrouve par le filtre", async () => {
     const user = userEvent.setup();
     renderList([base, archived]);
@@ -127,10 +141,10 @@ describe("ContractList – liste", () => {
     expect(screen.queryByText("Netflix Famille")).not.toBeInTheDocument();
   });
 
-  // Trois contrats dont l'ordre d'ENTRÉE, l'ordre par MONTANT et l'ordre par
-  // NOM diffèrent tous. Sans ça, un tri neutralisé passerait les tests :
-  // vérifié par mutation.
-  const zenith = make({ id: "z", name: "Zénith Assurance", provider: "Zénith", amount: 100 });
+  // Trois contrats dont l'ordre d'ENTRÉE, l'ordre par MONTANT BRUT, l'ordre
+  // par COÛT MENSUEL et l'ordre par NOM diffèrent tous. Sans ça, un tri
+  // neutralisé ou un tri au montant brut passerait les tests.
+  const zenith = make({ id: "z", name: "Zénith Assurance", provider: "Zénith", amount: 1200, frequency: "annual", anchorMonth: 0 });
   const alpha = make({ id: "a", name: "Alpha Mobile", provider: "Alpha", amount: 300 });
   const milieu = make({ id: "m", name: "Milieu Énergie", provider: "Milieu", amount: 50 });
   const entree = [zenith, alpha, milieu]; // ordre d'entrée volontairement quelconque
@@ -139,11 +153,11 @@ describe("ContractList – liste", () => {
       .getAllByTitle(/Zénith Assurance|Alpha Mobile|Milieu Énergie/)
       .map((n) => n.textContent);
 
-  it("trie par montant décroissant par défaut", () => {
+  it("trie par coût mensuel décroissant par défaut", () => {
     renderList(entree);
     expect(titres()).toEqual([
       "Alpha Mobile", // 300
-      "Zénith Assurance", // 100
+      "Zénith Assurance", // 1 200 €/an = 100 €/mois
       "Milieu Énergie", // 50
     ]);
   });

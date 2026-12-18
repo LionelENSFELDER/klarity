@@ -58,15 +58,6 @@ export function getCategoryProviderFlows(
   return [...flows.values()].sort((a, b) => b.monthlyCost - a.monthlyCost);
 }
 
-/** Contrats du plus cher au moins cher, ramenés au mois pour être comparables. */
-export function getTopContracts(
-  contracts: CalendarContract[],
-): { contract: CalendarContract; monthlyCost: number }[] {
-  return contracts
-    .map((contract) => ({ contract, monthlyCost: monthlyCost(contract) }))
-    .sort((a, b) => b.monthlyCost - a.monthlyCost);
-}
-
 /** Coût mensuel lissé de tout le portefeuille. */
 export function getSmoothedMonthlyCost(contracts: CalendarContract[]): number {
   return contracts.reduce((sum, c) => sum + monthlyCost(c), 0);
